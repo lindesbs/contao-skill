@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  DISABLE_TELEMETRY: 1
+
+jobs:
+  skill:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: shellcheck --severity=warning skills/*/scripts/*.sh
+      - run: npx -y skills add . --list
+
+  # Runs the scripts on Linux against a bundle that already supports both versions.
+  scripts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: lindesbs/MemberQRCode
+          ref: v1.0.0
+          path: bundle
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+      - run: sudo apt-get update -q && sudo apt-get install -y -q mariadb-server
+      - run: skills/contao-upgrade/scripts/matrix.sh bundle "$RUNNER_TEMP/matrix"
+      - run: skills/contao-upgrade/scripts/test-app.sh up bundle "$RUNNER_TEMP/app"
+      - if: failure()
+        run: tail -n 40 "$RUNNER_TEMP"/matrix/*.log "$RUNNER_TEMP"/app/*.log
+      - if: always()
+        run: skills/contao-upgrade/scripts/test-app.sh down "$RUNNER_TEMP/app"

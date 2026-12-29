@@ -1,0 +1,48 @@
+# Contao Skills
+
+Agent skills for [Contao CMS](https://contao.org) development. They work with Claude Code, Codex,
+Cursor and every other agent that supports the [Agent Skills](https://agentskills.io) format.
+
+## Installation
+
+```bash
+npx skills add lindesbs/contao-skill
+```
+
+## Skills
+
+### contao-upgrade
+
+Upgrades Contao bundles from 4.x to 5.x and 6.0 and sets up ECS, PHPStan and Rector with the
+official Contao rule sets. Ask your agent for something like:
+
+- "Make this bundle compatible with Contao 5.7 and 6.0"
+- "Convert the .html5 templates to Twig"
+- "Replace the replaceInsertTags hook"
+- "Add ECS, PHPStan and Rector to this Contao bundle"
+
+What it brings along:
+
+| File | Purpose |
+|---|---|
+| [SKILL.md](skills/contao-upgrade/SKILL.md) | Workflow from taking stock to the release |
+| [breaking-changes.md](skills/contao-upgrade/references/breaking-changes.md) | What is gone from 4.13 to 5.7 to 6.0, checked against the core source, plus commands for other versions |
+| [assets/](skills/contao-upgrade/assets) | Config templates for ECS, PHPStan and Rector |
+| [matrix.sh](skills/contao-upgrade/scripts/matrix.sh) | Installs a bundle against several Contao versions and runs all three tools |
+| [test-app.sh](skills/contao-upgrade/scripts/test-app.sh) | Sets up real Contao installations with a throwaway MariaDB |
+
+**Requirements:** PHP, Composer, curl, jq and network access to Packagist. `matrix.sh` also needs
+rsync, `test-app.sh` a local MariaDB server. The scripts are written in Bash.
+
+**What the scripts do:** they install Composer packages and run them inside a working directory you
+choose. `test-app.sh` starts a MariaDB server that only listens on a local socket and runs until you
+call `test-app.sh down`. Your bundle is not modified.
+
+**Status:** used to upgrade [lindesbs/memberqrcode](https://github.com/lindesbs/MemberQRCode) from
+Contao 4.9 to 5.7 and 6.0. That bundle has an insert tag and templates, but no DCA, content elements
+or modules; the entries on those topics come from reading the core source. Reports and corrections
+are welcome as issues or pull requests.
+
+## License
+
+[MIT](LICENSE)
