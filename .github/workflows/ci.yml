@@ -20,6 +20,16 @@ jobs:
           node-version: 24
       - run: shellcheck --severity=warning skills/*/scripts/*.sh
       - run: npx -y skills add . --list
+      # The pid file of a crashed database may hold the number of another process by now
+      - name: test-app.sh down leaves other processes alone
+        run: |
+          mkdir -p "$RUNNER_TEMP/app" "$RUNNER_TEMP/contao-db.crashed"
+          echo "$RUNNER_TEMP/contao-db.crashed" > "$RUNNER_TEMP/app/db.dir"
+          sleep 60 &
+          echo $! > "$RUNNER_TEMP/contao-db.crashed/pid"
+          skills/contao-upgrade/scripts/test-app.sh down "$RUNNER_TEMP/app"
+          sleep 1
+          kill -0 $!
 
   # Runs the scripts on Linux against a bundle that already supports both versions.
   scripts:
@@ -37,7 +47,36 @@ jobs:
           php-version: '8.4'
           coverage: none
       - run: sudo apt-get update -q && sudo apt-get install -y -q mariadb-server
+      # The bundle has no tests and no Twig config. Add both and use our templates, so that they are checked too.
+      - working-directory: bundle
+        run: |
+          assets=../skills/contao-upgrade/assets
+          cp "$assets/ecs.php" "$assets/rector.php" "$assets/phpstan.dist.neon" .
+          sed "s#'/contao/templates'#'/src/Resources/contao/templates'#" "$assets/twig-cs-fixer.php" > .twig-cs-fixer.dist.php
+          composer require --dev --no-update "vincentlanglet/twig-cs-fixer:^4.0" "contao/test-case:^5.7 || ^6.0"
+          echo '<phpunit bootstrap="vendor/autoload.php"><testsuites><testsuite name="bundle"><directory>tests</directory></testsuite></testsuites></phpunit>' > phpunit.xml
+          mkdir tests
+          cat > tests/StubTest.php <<'EOF'
+          <?php
+
+          use Contao\MemberModel;
+          use Contao\TestCase\ContaoTestCase;
+
+          class StubTest extends ContaoTestCase
+          {
+              public function testStubsTheFramework(): void
+              {
+                  $framework = $this->createContaoFrameworkStub([
+                      MemberModel::class => $this->createConfiguredAdapterStub(['findById' => null]),
+                  ]);
+
+                  $this->assertNull($framework->getAdapter(MemberModel::class)->findById(42));
+              }
+          }
+          EOF
       - run: skills/contao-upgrade/scripts/matrix.sh bundle "$RUNNER_TEMP/matrix"
+      # matrix.sh skips tools without a config file, so make sure that these ran
+      - run: ls "$RUNNER_TEMP"/matrix/{twig-cs-fixer,phpunit}-{5.7,6.0}.log
       - run: skills/contao-upgrade/scripts/test-app.sh up bundle "$RUNNER_TEMP/app"
       - if: failure()
         run: tail -n 40 "$RUNNER_TEMP"/matrix/*.log "$RUNNER_TEMP"/app/*.log /tmp/contao-db.*/*.log

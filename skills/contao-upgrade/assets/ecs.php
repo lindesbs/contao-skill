@@ -8,5 +8,6 @@ use Symplify\EasyCodingStandard\Config\ECSConfig;
 return ECSConfig::configure()
     ->withSets([SetList::CONTAO])
     ->withPaths([__DIR__.'/src'])
+    ->withSkip([__DIR__.'/src/Resources/contao'])
     ->withRootFiles()
 ;

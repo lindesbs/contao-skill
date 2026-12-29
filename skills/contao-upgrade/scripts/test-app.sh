@@ -5,24 +5,32 @@
 # Environment: PHP=/path/to/php
 set -u
 usage() { sed -n '2,5p' "$0"; exit 2; }
-export XDEBUG_MODE=off
+# Old Contao versions have security advisories, Composer would refuse to install them
+export XDEBUG_MODE=off COMPOSER_NO_SECURITY_BLOCKING=1
 php=${PHP:-php}
+# After a crash the pid file stays and its number may belong to another process by now
+running() { [ -s "$1/pid" ] && ps -ww -p "$(cat "$1/pid")" -o command= | grep -qF -- "--datadir=$1/data"; }
 
 case "${1:-}" in
 down)
   [ $# -eq 2 ] || usage
   dbdir=$(cat "$2/db.dir" 2>/dev/null)
-  [ -s "$dbdir/pid" ] || { echo "no running database for $2"; exit 0; }
-  kill "$(cat "$dbdir/pid")" && echo "database stopped, its files remain in $dbdir"
+  if running "$dbdir"; then
+    kill "$(cat "$dbdir/pid")"
+    for _ in $(seq 1 100); do running "$dbdir" || break; sleep 0.2; done
+    running "$dbdir" && { echo "FAILED database does not stop, see $dbdir/server.log"; exit 1; }
+  fi
+  case "$dbdir" in */contao-db.*) rm -rf "$dbdir" "$2/db.dir" && echo "database stopped and deleted" ;; *) echo "no database for $2" ;; esac
   exit ;;
 up) [ $# -ge 3 ] || usage ;;
 *) usage ;;
 esac
 
-bundle=$(cd "$2" && pwd) || exit 2
-mkdir -p "$3" && work=$(cd "$3" && pwd) || exit 2
+bundle=$(cd "$2" && pwd -P) || exit 2
+mkdir -p "$3" && work=$(cd "$3" && pwd -P) || exit 2
+case "$work/" in "$bundle"/*) echo "the working directory must be outside the bundle"; exit 2 ;; esac
 shift 3; [ $# -gt 0 ] || set -- 5.7 6.0
-for c in composer jq mariadbd mariadb mariadb-install-db; do command -v $c >/dev/null || { echo "$c is missing"; exit 2; }; done
+for c in composer jq ps mariadbd mariadb mariadb-install-db; do command -v $c >/dev/null || { echo "$c is missing"; exit 2; }; done
 composer=$(command -v composer); name=$(jq -r .name "$bundle/composer.json")
 
 # MariaDB lives in the temp directory: AppArmor on Ubuntu blocks it in most other places, and socket
@@ -30,7 +38,7 @@ composer=$(command -v composer); name=$(jq -r .name "$bundle/composer.json")
 [ -d "$(cat "$work/db.dir" 2>/dev/null)" ] || mktemp -d "${TMPDIR:-/tmp}/contao-db.XXXXXX" >"$work/db.dir"
 dbdir=$(cat "$work/db.dir")
 sock="$dbdir/s"
-if ! kill -0 "$(cat "$dbdir/pid" 2>/dev/null)" 2>/dev/null; then
+if ! running "$dbdir"; then
   [ -d "$dbdir/data" ] || mariadb-install-db --no-defaults --datadir="$dbdir/data" --auth-root-authentication-method=normal --skip-test-db >"$dbdir/install.log" 2>&1 \
     || { echo "FAILED database, see $dbdir/install.log"; exit 1; }
   mariadbd --no-defaults --datadir="$dbdir/data" --socket="$sock" --skip-networking --pid-file="$dbdir/pid" >"$dbdir/server.log" 2>&1 &
@@ -49,7 +57,7 @@ app() { # version
     extra:{"public-dir":"public"},
     config:{"allow-plugins":{"contao-components/installer":true,"contao/manager-plugin":true,"php-http/discovery":false}}}' >composer.json
   printf 'APP_ENV=prod\nAPP_SECRET=for-tests-only\nDATABASE_URL="mysql://root@localhost/%s?unix_socket=%s&serverVersion=%s&charset=utf8mb4"\n' "$db" "$sock" "$version" >.env
-  { "$php" "$composer" update --no-interaction --no-progress --no-scripts -q \
+  { "$php" "$composer" update --no-interaction --no-progress --no-scripts \
       && "$php" vendor/bin/contao-setup --no-interaction \
       && "$php" vendor/bin/contao-console contao:migrate --no-interaction --no-backup; } >"$log" 2>&1 \
     && echo "[$1] OK $dir" || { echo "[$1] FAILED, see $log"; return 1; }
