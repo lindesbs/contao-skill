@@ -35,8 +35,8 @@ What it brings along:
 rsync, `test-app.sh` a local MariaDB server. The scripts are written in Bash.
 
 **What the scripts do:** they install Composer packages and run them inside a working directory you
-choose. `test-app.sh` starts a MariaDB server that only listens on a local socket and runs until you
-call `test-app.sh down`. Your bundle is not modified.
+choose. `test-app.sh` starts a MariaDB server that keeps its data in the temp directory, only listens
+on a local socket and runs until you call `test-app.sh down`. Your bundle is not modified.
 
 **Status:** used to upgrade [lindesbs/memberqrcode](https://github.com/lindesbs/MemberQRCode) from
 Contao 4.9 to 5.7 and 6.0. That bundle has an insert tag and templates, but no DCA, content elements

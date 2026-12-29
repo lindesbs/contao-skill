@@ -40,6 +40,6 @@ jobs:
       - run: skills/contao-upgrade/scripts/matrix.sh bundle "$RUNNER_TEMP/matrix"
       - run: skills/contao-upgrade/scripts/test-app.sh up bundle "$RUNNER_TEMP/app"
       - if: failure()
-        run: tail -n 40 "$RUNNER_TEMP"/matrix/*.log "$RUNNER_TEMP"/app/*.log
+        run: tail -n 40 "$RUNNER_TEMP"/matrix/*.log "$RUNNER_TEMP"/app/*.log /tmp/contao-db.*/*.log
       - if: always()
         run: skills/contao-upgrade/scripts/test-app.sh down "$RUNNER_TEMP/app"
