@@ -22,6 +22,11 @@ official Contao rule sets. Ask your agent for something like:
 - "Convert the .html5 templates to Twig"
 - "Replace the replaceInsertTags hook"
 - "Add ECS, PHPStan and Rector to this Contao bundle"
+- "Upgrade this bundle to Contao 6.0, without MariaDB and without containers"
+- "Upgrade this bundle to Contao 6.0 and test it in my ddev project"
+
+If you say nothing about testing, the agent uses a throwaway MariaDB and no containers. Without a
+database it can only run the code checks and the bundle's own tests, not the bundle inside a real Contao.
 
 What it brings along:
 
@@ -36,6 +41,12 @@ What it brings along:
 
 **Requirements:** PHP, Composer, curl, jq and network access to Packagist. `matrix.sh` also needs
 rsync, `test-app.sh` a local MariaDB server. The scripts are written in Bash.
+
+**Docker and ddev are not needed.** The skill and its scripts do not build or start any images. They use
+the PHP, Composer and MariaDB installed on your machine, and are tested on macOS (Homebrew) and Ubuntu.
+If you see images being built, that is your own project setup: ddev, for example, builds its images when
+a project starts. You can run `matrix.sh` inside ddev's web container. `test-app.sh` has to run outside
+of it, because that container has no MariaDB server.
 
 **What the scripts do:** they install Composer packages and run them inside a working directory you
 choose. `test-app.sh` starts a MariaDB server that keeps its data in the temp directory, only listens

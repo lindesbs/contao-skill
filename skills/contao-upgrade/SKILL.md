@@ -32,6 +32,14 @@ building on it.
 - List the public surface other people rely on: insert tags and their parameters, template names,
   hooks, services, DCA fields. None of it may change unnoticed.
 - Settle the target versions. If the user names none, use the current LTS and the current major.
+- Settle how to test, from what the user said when calling the skill:
+  - **Nothing said:** both scripts from step 9, no containers. If MariaDB is not installed, ask whether to
+    install it, to use containers or to go without a database.
+  - **Without a database:** only `matrix.sh`. Say in the report that the bundle never ran inside a real
+    Contao, and which checks from step 9 are therefore missing.
+  - **With ddev or other containers:** `matrix.sh`, and the checks from step 9 in a Contao installation in
+    those containers instead of `test-app.sh`.
+  - Never build or start containers, `ddev start` included, unless the user asked for them.
 - If the user's neighbouring projects have their own tool configs, follow their file names and
   Composer script names.
 
