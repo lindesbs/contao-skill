@@ -26,10 +26,65 @@ the commands under "Rebuild the list".
 | Hook `sendNewsletter` (newsletter bundle) | `SendNewsletterEvent` |
 | Return type `?Response` in `getResponse()` of element and module controllers (fatal error) | `Response` |
 | `ContainerAwareInterface` (Symfony 7) | Constructor injection |
+| Constant and session value `CURRENT_ID` | `$dc->currentPid` |
+| Classes `FormTextField`, `FormTextArea`, `FormSelectMenu`, `FormCheckBox`, `FormRadioButton`, `FormFileUpload`, `ModulePassword`, `ContentMedia` | `FormText`, `FormTextarea`, `FormSelect`, `FormCheckbox`, `FormRadio`, `FormUpload`, `ModuleLostPassword`, `ContentPlayer` |
 | – | New: `#[AsInsertTag]`, `#[AsBlockInsertTag]`, `#[AsInsertTagFlag]` |
 
 `#[AsHook]`, `#[AsCallback]`, `#[AsCronJob]`, `#[AsContentElement]`, `#[AsFrontendModule]`,
 `#[AsPage]` and `#[AsPickerProvider]` already exist in 4.13.
+
+The section "Version 4.* to 5.0" of the core's
+[UPGRADE.md](https://github.com/contao/contao/blob/5.7/UPGRADE.md) has more. Check its entries against
+the source: it says the hook `sqlCompileCommands` is gone, but 5.7 still calls it.
+
+### Ignored without an error
+
+Nothing fails here, the feature just stops working. Search the bundle for each of these:
+
+| No longer has an effect | Replacement |
+|---|---|
+| `$GLOBALS['TL_CRON']` | `#[AsCronJob]` |
+| `config/runonce.php` | A migration based on `AbstractMigration` |
+| `config/database.sql` | `sql` keys in the DCA |
+| `onrestore_callback` | `onrestore_version_callback` |
+| `inputType` `textStore`, `pageSelector`, `fileSelector` (the field disappears from the form) | `password`, `picker` |
+| `eval` option `encrypt` | `save_callback` and `load_callback` with a library of your own |
+| `eval` option `orderField` | `isSortable`, for existing data a migration based on `AbstractOrderFieldMigration` |
+| Column `guests` ("show to guests only") | `protected` and `groups`, for own tables a migration based on `AbstractGuestsMigration` |
+| `FORM_FIELDS` in forms | A hidden field with an empty value before the checkbox |
+| Templates `ce_text`, `ce_image`, `ce_list` … for the core's elements | `content_element/text` etc., see `templates/twig/content_element` in the core |
+| Insert tag `{{post::*}}`, flag `\|uncached` | `{{form_session_data::*}}`, `{{fragment::*}}` |
+| `$GLOBALS['TL_KEYWORDS']` | – |
+
+### Removed methods
+
+A fatal error, but only when the line runs. PHPStan finds them if it checks the directory:
+
+| Gone | Replacement |
+|---|---|
+| `Controller::addImageToTemplate()`, `getImage()`, `generateImage()`, `Image::get()`, `create()`, `resize()` | Service `contao.image.studio`; `applyLegacyTemplateData()` of the figure fills an old template |
+| `Controller::replaceInsertTags()` | `contao.insert_tag.parser` |
+| `Controller::generateFrontendUrl()` | `contao.routing.content_url_generator` |
+| `Controller::getPageDetails()` | `PageModel::findWithDetails()` |
+| `Controller::parseSimpleTokens()`, `StringUtil::parseSimpleTokens()` | `contao.string.simple_token_parser` |
+| `System::log()` | `monolog.logger.contao.general`, `monolog.logger.contao.error` |
+| `System::getCountries()`, `getLanguages()` | `contao.intl.countries`, `contao.intl.locales` |
+| `System::addErrorMessage()` etc. | `Message::addError()` etc. |
+| `Frontend::getLoginStatus()` | `contao.security.token_checker` |
+| `BackendUser::isAllowed()` | `security.helper` with `ContaoCorePermissions` |
+| `Database::executeUncached()`, `executeCached()` | `query()`, `prepare()->execute()` |
+| `Input::getInstance()`, `Environment::getInstance()` | The static methods |
+
+### Same name, different behaviour
+
+- Callbacks registered as a service with priority 0, the default, run **after** those in the DCA instead
+  of before. Set a priority above 0 to keep the old order.
+- `[nbsp]`, `[-]` and other basic entities are only converted in fields with `'basicEntities' => true` in
+  `eval`, and when the record is saved.
+- Content elements with an empty `ptable` no longer belong to an article. Always set the column.
+- Unknown insert tags stay visible in the output instead of being removed.
+- `$_SESSION` is no longer connected to the Symfony session.
+- The CSS classes `first`, `last`, `even`, `odd`, `row_*` and `col_*` are gone from the output.
 
 ## 5.7 to 6.0
 
