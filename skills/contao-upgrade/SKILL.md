@@ -114,6 +114,9 @@ Keep ECS and Rector away from the legacy code in `contao/` and `src/Resources/co
 not apply these rule sets there either. The ECS set also replaces `==` with `===`, which changes the
 result for database values. Review each of these changes in `src/` too.
 
+PHPStan only reads, so it should check the legacy code: if `contao/` has classes (modules, elements,
+models), add it to `paths`. Otherwise calls to methods the core has removed go unnoticed.
+
 ### 6. Migrate the code
 
 - Register services through attributes (`#[AsHook]`, `#[AsCallback]`, `#[AsInsertTag]`,

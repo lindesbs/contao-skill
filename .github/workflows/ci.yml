@@ -77,8 +77,16 @@ jobs:
       - run: skills/contao-upgrade/scripts/matrix.sh bundle "$RUNNER_TEMP/matrix"
       # matrix.sh skips tools without a config file, so make sure that these ran
       - run: ls "$RUNNER_TEMP"/matrix/{twig-cs-fixer,phpunit}-{5.7,6.0}.log
-      - run: skills/contao-upgrade/scripts/test-app.sh up bundle "$RUNNER_TEMP/app"
+      # A starting MariaDB deletes files like this one if it shares the temp directory with other servers
+      - run: |
+          touch "/tmp/#sql-temptable-other-1-1.MAI"
+          skills/contao-upgrade/scripts/test-app.sh up bundle "$RUNNER_TEMP/app"
+          ls "/tmp/#sql-temptable-other-1-1.MAI"
+      # Agents in containers often run as root
+      - run: |
+          sudo env "PATH=$PATH" skills/contao-upgrade/scripts/test-app.sh up bundle "$RUNNER_TEMP/root" 6.0
+          sudo skills/contao-upgrade/scripts/test-app.sh down "$RUNNER_TEMP/root"
       - if: failure()
-        run: tail -n 40 "$RUNNER_TEMP"/matrix/*.log "$RUNNER_TEMP"/app/*.log /tmp/contao-db.*/*.log
+        run: tail -n 40 "$RUNNER_TEMP"/matrix/*.log "$RUNNER_TEMP"/{app,root}/*.log /tmp/contao-db.*/*.log
       - if: always()
         run: skills/contao-upgrade/scripts/test-app.sh down "$RUNNER_TEMP/app"

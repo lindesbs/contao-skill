@@ -5,8 +5,9 @@
 # Environment: PHP=/path/to/php
 set -u
 usage() { sed -n '2,5p' "$0"; exit 2; }
-# Old Contao versions have security advisories, Composer would refuse to install them
-export XDEBUG_MODE=off COMPOSER_NO_SECURITY_BLOCKING=1
+# Old Contao versions have security advisories, Composer would refuse to install them.
+# As root Composer turns off plugins, but Contao needs its manager plugin.
+export XDEBUG_MODE=off COMPOSER_NO_SECURITY_BLOCKING=1 COMPOSER_ALLOW_SUPERUSER=1
 php=${PHP:-php}
 # After a crash the pid file stays and its number may belong to another process by now
 running() { [ -s "$1/pid" ] && ps -ww -p "$(cat "$1/pid")" -o command= | grep -qF -- "--datadir=$1/data"; }
@@ -39,9 +40,15 @@ composer=$(command -v composer); name=$(jq -r .name "$bundle/composer.json")
 dbdir=$(cat "$work/db.dir")
 sock="$dbdir/s"
 if ! running "$dbdir"; then
-  [ -d "$dbdir/data" ] || mariadb-install-db --no-defaults --datadir="$dbdir/data" --auth-root-authentication-method=normal --skip-test-db >"$dbdir/install.log" 2>&1 \
+  # MariaDB deletes the temporary tables of other servers when it starts, so it needs its own tmpdir.
+  # It only runs as root if told so.
+  opts=(--no-defaults --tmpdir="$dbdir" --user="$(id -un)")
+  # Set up under another name, so that an aborted setup does not look complete
+  [ -d "$dbdir/data" ] || { new=$(mktemp -d "$dbdir/new.XXXXXX") \
+      && mariadb-install-db "${opts[@]}" --datadir="$new" --auth-root-authentication-method=normal --skip-test-db >"$dbdir/install.log" 2>&1 \
+      && mv "$new" "$dbdir/data"; } \
     || { echo "FAILED database, see $dbdir/install.log"; exit 1; }
-  mariadbd --no-defaults --datadir="$dbdir/data" --socket="$sock" --skip-networking --pid-file="$dbdir/pid" >"$dbdir/server.log" 2>&1 &
+  mariadbd "${opts[@]}" --datadir="$dbdir/data" --socket="$sock" --skip-networking --pid-file="$dbdir/pid" >"$dbdir/server.log" 2>&1 &
 fi
 sql() { mariadb --no-defaults --default-character-set=utf8mb4 -uroot -S "$sock" "$@"; }
 for _ in $(seq 1 40); do sql -e 'select 1' >/dev/null 2>&1 && break; sleep 0.5; done
