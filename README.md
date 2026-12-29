@@ -1,5 +1,7 @@
 # Contao Skills
 
+[![Installs on skills.sh](https://skills.sh/b/lindesbs/contao-skill?style=for-the-badge)](https://skills.sh/lindesbs/contao-skill)
+
 Agent skills for [Contao CMS](https://contao.org) development. They work with Claude Code, Codex,
 Cursor and every other agent that supports the [Agent Skills](https://agentskills.io) format.
 
