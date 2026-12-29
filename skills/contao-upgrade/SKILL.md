@@ -13,12 +13,13 @@ do not find missing templates, broken service containers or wrongly encoded outp
 
 ## Principle: the installed core decides
 
-Remembered Contao knowledge is often off by one version, and the deprecation messages are not
-always accurate either. Two verified examples:
+Remembered Contao knowledge is often off by one version, and the deprecation messages and the
+documentation are not always accurate either. Verified examples:
 
 - 5.7 says the `replaceInsertTags` hook will no longer work in Contao 6. It still runs in 6.0,
   where the message names Contao 7 instead.
 - `child_record_callback`, on the other hand, really is gone in 6.0.
+- `DEPRECATED.md` of 6.0 says the service annotations go in Contao 7. They are already gone in 6.0.
 
 So check every claim with `grep` in `vendor/contao/core-bundle` of the target version before
 building on it.
@@ -51,11 +52,16 @@ Read [references/breaking-changes.md](references/breaking-changes.md). It lists 
 from 4.13 to 5.7 to 6.0 and the commands to rebuild that list for other versions. Then search the
 bundle for them.
 
+Read [references/no-gos.md](references/no-gos.md) as well, before changing any code. It lists what
+must not end up in the bundle, including traps that only show in one of the two versions, and a
+search command for existing code.
+
 ### 4. composer.json
 
 - Set `php` to the minimum of the lowest target version and `contao/core-bundle` to e.g. `^5.7 || ^6.0`.
 - `require-dev`: `contao/easy-coding-standard`, `contao/rector`, `contao/manager-plugin`,
-  `phpstan/phpstan`, `phpstan/phpstan-symfony`.
+  `phpstan/phpstan`, `phpstan/phpstan-symfony`. With Twig templates also
+  `vincentlanglet/twig-cs-fixer`, with tests `contao/test-case` in the same range as the core bundle.
 - `composer install` aborts without `allow-plugins`:
 
 ```json
@@ -72,18 +78,33 @@ bundle for them.
   "ecs:fix": "ecs check --fix",
   "phpstan": "phpstan analyse --memory-limit=1G",
   "rector:check": "rector process --dry-run",
-  "rector:fix": "rector process"
+  "rector:fix": "rector process",
+  "twig:check": "twig-cs-fixer lint",
+  "twig:fix": "twig-cs-fixer lint --fix"
 }
 ```
 
 - Remove `classmap` entries for directories that no longer contain PHP code.
 - Add `/vendor/` and `/composer.lock` to `.gitignore`.
 
-### 5. ECS, PHPStan, Rector
+### 5. ECS, PHPStan, Rector, Twig
 
 Copy `assets/ecs.php`, `assets/rector.php` and `assets/phpstan.dist.neon` into the bundle and
-adjust the paths (add `contao/` and `tests/` if they exist). The rule sets come from the official
-Contao packages. Add custom rules only if the user asks for them.
+adjust the paths (add `tests/` if it exists). The rule sets come from the official Contao packages.
+Add custom rules only if the user asks for them.
+
+If the bundle has Twig templates, copy `assets/twig-cs-fixer.php` as `.twig-cs-fixer.php` and adjust the
+template path. It holds the core's rules, including names in snake_case. Do not rename a published
+template to satisfy them: users' overrides depend on the name. Remove `FileNameRule` and
+`DirectoryNameRule` instead.
+
+If the bundle has no `.editorconfig`, copy `assets/editorconfig` under that name (tabs for PHP, CSS and
+JavaScript in `contao/`, spaces elsewhere, as in the core). Adjust it to the bundle's directories and to
+the indentation its files already have.
+
+Keep ECS and Rector away from the legacy code in `contao/` and `src/Resources/contao/`; the core does
+not apply these rule sets there either. The ECS set also replaces `==` with `===`, which changes the
+result for database values. Review each of these changes in `src/` too.
 
 ### 6. Migrate the code
 
@@ -95,6 +116,21 @@ Contao packages. Add custom rules only if the user asks for them.
   `src/Resources/contao` is still found in 6.0, so there is no need to move it.
 - Preserve parameter behaviour: walk through missing, empty and unknown values one by one. When an
   insert tag is migrated, the old "is there a parameter at all?" check is easily lost.
+- Name **new** classes and templates as the core does:
+
+| What | Class | Name derived from it |
+|---|---|---|
+| Content element | `Controller\ContentElement\FooBarController` | Type `foo_bar`, template `content_element/foo_bar` |
+| Front end module | `Controller\FrontendModule\FooBarController` | Type `foo_bar`, template `frontend_module/foo_bar` |
+| DCA callback | `EventListener\DataContainer\FooBarListener` | – |
+| Hook or event | `EventListener\FooBarListener` | – |
+| Migration | `Migration\FooBarMigration` | – |
+| Model of `tl_foo_bar` | `Model\FooBarModel`, registered in `TL_MODELS` | – |
+
+- The type is stored in the database. When an existing element or module becomes a controller, set the old
+  type explicitly (`#[AsContentElement('old_type')]`), or existing records lose their element.
+- Partial templates start with an underscore (`component/_foo.html.twig`). New element and module
+  templates extend `@Contao/content_element/_base.html.twig` or `@Contao/frontend_module/_base.html.twig`.
 
 ### 7. Templates
 
@@ -117,8 +153,9 @@ Up to 5.7 user input is stored HTML-encoded in the database (`&#40;`, `&#60;`). 
 it raw and migrates existing data. This affects every place that outputs database values:
 
 - HTML without escaping (`<?= $x ?>`, `|raw`, `autoescape false`, string concatenation in PHP) was
-  mostly harmless up to 5.7 and is an XSS hole in 6.0. In PHP use `StringUtil::specialchars()`,
-  which does not double-encode.
+  mostly harmless up to 5.7 and is an XSS hole in 6.0. In PHP use `StringUtil::specialchars()`
+  without further arguments: it leaves existing entities alone in 5.7 and encodes them in 6.0, which
+  matches how each version stores its data.
 - Non-HTML output (QR code, CSV, JSON, mail) shows visible entities in 5.7, e.g.
   `Miller &#40;Ltd&#41;`. Decode it with `StringUtil::revertInputEncoding()`. The method exists in
   both versions; on raw data in 6.0 it changes nothing except entities a user typed literally.
@@ -134,7 +171,8 @@ scripts/test-app.sh up <bundle> <workdir> 5.7 6.0
 scripts/test-app.sh down <workdir>
 ```
 
-`matrix.sh` installs the bundle per version and runs ECS, Rector and PHPStan. `test-app.sh` sets up
+`matrix.sh` installs the bundle per version and runs ECS, Rector and PHPStan, plus Twig-CS-Fixer and
+PHPUnit if the bundle has a config file for them. `test-app.sh` sets up
 a real Contao per version with its own throwaway MariaDB. If a target needs a different PHP than the
 one in the path, prefix the command, e.g. `PHP=/opt/homebrew/opt/php@8.4/bin/php`.
 
@@ -160,10 +198,32 @@ Cover at least:
 Insert test data with `--default-character-set=utf8mb4`. Otherwise broken umlauts look like a bug
 in the bundle.
 
+If the bundle has tests, write the failing test first for a bug you fix, and run all tests in every
+version. Do not add a test suite to a bundle that has none unless the user asks for it.
+`contao/test-case` replaces the Contao framework, so such a test needs no database:
+
+```php
+class MemberNameTest extends Contao\TestCase\ContaoTestCase
+{
+    public function testReturnsAnEmptyNameForAnUnknownMember(): void
+    {
+        $framework = $this->createContaoFrameworkStub([
+            MemberModel::class => $this->createConfiguredAdapterStub(['findById' => null]),
+        ]);
+
+        $this->assertSame('', (new MemberName($framework))->get(42));
+    }
+}
+```
+
+This only works for code that gets the models through `ContaoFramework::getAdapter()`. For a filled model
+use `createClassWithPropertiesStub(MemberModel::class, ['firstname' => 'Jörg'])`.
+
 ### 10. Finish
 
 - README: requirements, template examples in Twig, a note on converting custom templates.
 - After every `ecs --fix`, run the tools again in all versions.
+- Check the complete diff against [references/no-gos.md](references/no-gos.md).
 - A higher minimum version of Contao or PHP is a breaking change: recommend a new major version, or
   at least a new minor version for `0.x`, so that existing installations are not pulled along.
 - Commit, push and tag only when asked. With Packagist connected, a tag is public within minutes.

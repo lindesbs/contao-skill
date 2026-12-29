@@ -9,5 +9,6 @@ return RectorConfig::configure()
     ->withSets([SetList::CONTAO])
     ->withPhpSets()
     ->withPaths([__DIR__.'/src'])
+    ->withSkip([__DIR__.'/src/Resources/contao'])
     ->withRootFiles()
 ;
