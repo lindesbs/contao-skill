@@ -2,7 +2,7 @@
 name: contao-upgrade
 description: Upgrades Contao CMS bundles and extensions to newer Contao versions (4.x to 5.x to 6.0) and sets up ECS, PHPStan and Rector with the official Contao rule sets. Use whenever a contao-bundle has to be updated, made compatible with Contao 5 or 6, or moved to a new PHP or Symfony version for Contao. Also use for single steps such as converting .html5 templates to Twig, replacing the replaceInsertTags hook, turning @Hook or @Callback annotations into attributes, fixing Contao deprecations, or adding ecs/phpstan/rector to a Contao bundle, even if the user does not say "upgrade".
 license: MIT
-compatibility: Needs PHP, Composer, curl, jq and network access to Packagist. The bundled scripts are Bash (macOS, Linux); matrix.sh also needs rsync, test-app.sh also needs a local MariaDB server.
+compatibility: Needs PHP, Composer, curl, jq and network access to Packagist. The bundled scripts are Bash (macOS, Linux) and PHP; matrix.sh also needs rsync, test-app.sh also needs a local MariaDB server.
 ---
 
 # Upgrade a Contao bundle
@@ -24,32 +24,32 @@ documentation are not always accurate either. Verified examples:
 So check every claim with `grep` in `vendor/contao/core-bundle` of the target version before
 building on it.
 
-## Architecture: mandatory
+## Standards: mandatory
 
-Every class you write or migrate meets the standard of the Contao core and of Symfony's bundles:
+Read both before the first change:
 
-- **Services:** everything with behaviour is a service with constructor injection. No static helpers, no
-  logic in DCA files, `config.php` or models.
-- **Repositories:** all database access is in `src/Repository`. No SQL, `Connection`, `Database` or
-  `Model::find…()` anywhere else, except in migrations.
-- **DTOs:** records and other structured data move between your classes and into new templates as
-  `final readonly` classes from `src/Dto`, never as a model or an array.
+- [references/standards.md](references/standards.md): all rules with ID, reason, exceptions and check.
+- [references/architecture.md](references/architecture.md): how to build services, repositories and DTOs, and
+  the names of classes and templates. Every class you write or migrate follows it.
 
-This does not cancel the smallest possible diff: code that already works in every target version stays as
-it is and goes into the report, unless the user asks to convert it as well. Read
-[references/architecture.md](references/architecture.md) before writing or migrating a class. It holds the
-exact scope, examples for all three and the traps.
-
-All rules with their IDs, reasons and exceptions are in [references/standards.md](references/standards.md).
-Read it once before the first change.
+This does not cancel the smallest possible diff: code that already works in every target version stays as it is
+and goes into the report, unless the user asks to convert it as well.
 
 ## Workflow
 
 ### 1. Take stock
 
 - Read `composer.json`, everything in `src/` and in `contao/` or `src/Resources/contao/`, and the README.
-- List the public surface other people rely on: insert tags and their parameters, template names,
-  hooks, services, DCA fields. None of it may change unnoticed.
+- Record the public surface other people rely on, before you change anything:
+
+  ```bash
+  php scripts/surface.php <bundle> > <workdir>/surface-before.txt
+  ```
+
+  Add by hand what the script cannot see: insert tags of a `replaceInsertTags` hook with their parameters,
+  template variables, and settings of the bundle.
+- Copy [assets/migration-report.md](assets/migration-report.md) into the working directory, not into the bundle, and
+  fill it in as you go.
 - Settle the target versions. If the user names none, use the current LTS and the current major.
 - Settle how to test, from what the user said when calling the skill:
   - **Nothing said:** both scripts from step 9, no containers. If MariaDB is not installed, ask whether to
@@ -75,13 +75,16 @@ version, keep it. Another major jump only adds risk.
 
 ### 3. Find the breaks
 
-Read [references/breaking-changes.md](references/breaking-changes.md). It lists verified breaks
-from 4.13 to 5.7 to 6.0 and the commands to rebuild that list for other versions. Then search the
-bundle for them.
+Read these three before changing any code, and search the bundle for what they list:
 
-Read [references/no-gos.md](references/no-gos.md) as well, before changing any code. It lists what
-must not end up in the bundle, including traps that only show in one of the two versions, and a
-search command for existing code.
+- [references/breaking-changes.md](references/breaking-changes.md): what is gone from 4.13 to 5.7 to 6.0, in Contao
+  and in Doctrine, and the commands to rebuild the list for other versions.
+- [references/version-traps.md](references/version-traps.md): what works in one of the two versions and breaks in the
+  other. Needed as soon as 6.0 is a target.
+- [references/no-gos.md](references/no-gos.md): what never belongs in a bundle, with search commands.
+
+If the bundle has tables, fields or migrations of its own, read
+[references/data-migration.md](references/data-migration.md) too.
 
 ### 4. composer.json
 
@@ -155,38 +158,13 @@ models), add it to `paths`. Otherwise calls to methods the core has removed go u
   `src/Resources/contao` is still found in 6.0, so there is no need to move it.
 - Preserve parameter behaviour: walk through missing, empty and unknown values one by one. When an
   insert tag is migrated, the old "is there a parameter at all?" check is easily lost.
-- Name **new** classes and templates as the core does:
-
-| What | Class | Name derived from it |
-|---|---|---|
-| Content element | `Controller\ContentElement\FooBarController` | Type `foo_bar`, template `content_element/foo_bar` |
-| Front end module | `Controller\FrontendModule\FooBarController` | Type `foo_bar`, template `frontend_module/foo_bar` |
-| DCA callback | `EventListener\DataContainer\FooBarListener` | – |
-| Hook or event | `EventListener\FooBarListener` | – |
-| Migration | `Migration\FooBarMigration` | – |
-| Model of `tl_foo_bar` | `Model\FooBarModel`, registered in `TL_MODELS` | – |
-| Repository of `tl_foo_bar` | `Repository\FooBarRepository` | Service `vendor_bundle.repository.foo_bar` |
-| DTO | `Dto\FooBar`, without a suffix | – |
-
 - The type is stored in the database. When an existing element or module becomes a controller, set the old
   type explicitly (`#[AsContentElement('old_type')]`), or existing records lose their element.
-- Partial templates start with an underscore (`component/_foo.html.twig`). New element and module
-  templates extend `@Contao/content_element/_base.html.twig` or `@Contao/frontend_module/_base.html.twig`.
 
 ### 7. Templates
 
-Contao 6.0 only knows Twig. For bundles that support both 5.7 and 6.0:
-
-- Replace `.html5` with a `.html.twig` of the same name. Keep the `.html.twig` extension even for
-  plain-text output: if a user still has an `.html5` override of the same name in 5.7, a
-  `.txt.twig` makes Contao throw "incompatible types" when rendering any template at all.
-  `cache:clear` does not report this, `debug:contao-twig <name>` does.
-- For non-HTML output (vCard, CSV, mail text) use `{% autoescape false %}` and handle the encoding
-  in PHP at the point of output.
-- `FrontendTemplate` is deprecated, but it works in both versions and keeps users' own `.html5`
-  templates alive in 5.7. A direct `$twig->render()` does not.
-- PHP swallows the line break right after `?>`, Twig does not swallow the one after `}}`. Blank
-  lines that only compensated for this can go.
+If the bundle has templates, read [references/templates.md](references/templates.md): `.html5` to Twig without
+breaking the users' own templates.
 
 ### 8. Check the encoding (security)
 
@@ -217,51 +195,24 @@ PHPUnit if the bundle has a config file for them. `test-app.sh` sets up
 a real Contao per version with its own throwaway MariaDB. If a target needs a different PHP than the
 one in the path, prefix the command, e.g. `PHP=/opt/homebrew/opt/php@8.4/bin/php`.
 
-Then trigger the bundle's feature inside the booted Contao, for example:
+Then use the bundle's features inside the booted Contao. Write a file that uses all of them and run it in every
+version. It also reports the deprecations the bundle causes in Contao, Symfony and Doctrine:
 
-```php
-require "$app/vendor/autoload.php";
-$kernel = Contao\ManagerBundle\HttpKernel\ContaoKernel::fromInput($app, new Symfony\Component\Console\Input\ArgvInput(['x', '--env=prod']));
-$kernel->boot();
-$container = $kernel->getContainer();
-$container->get('contao.framework')->initialize();
-echo $container->get('contao.insert_tag.parser')->replaceInline('{{my_tag::1}}');
+```bash
+php scripts/probe.php <workdir>/app-6.0 <bundle> <workdir>/checks.php
 ```
 
-Cover at least:
-
-- old against new template output with the same data
-- umlauts, `&`, `<`, brackets and quotes in the data, in 5.7 also encoded (`&#40;`)
-- no parameter, empty parameter, unknown record
-- template overrides in `templates/`: `.html.twig` in both versions, `.html5` in 5.7
-- the actual result: decode the QR code, parse the CSV; "an image came back" is not enough
-
-Insert test data with `--default-character-set=utf8mb4`. Otherwise broken umlauts look like a bug
-in the bundle.
-
-If the bundle has tests, write the failing test first for a bug you fix, and run all tests in every
-version. Do not add a test suite to a bundle that has none unless the user asks for it.
-`contao/test-case` replaces the Contao framework, so such a test needs no database:
-
-```php
-class MemberRepositoryTest extends Contao\TestCase\ContaoTestCase
-{
-    public function testReturnsNullForAnUnknownMember(): void
-    {
-        $framework = $this->createContaoFrameworkStub([
-            MemberModel::class => $this->createConfiguredAdapterStub(['findById' => null]),
-        ]);
-
-        $this->assertNull((new MemberRepository($framework))->find(42));
-    }
-}
-```
-
-This only works for code that gets the models through `ContaoFramework::getAdapter()`. For a filled model
-use `createClassWithPropertiesStub(MemberModel::class, ['firstname' => 'Jörg'])`. Everything behind the
-repository needs no Contao in the test: pass a stub of the repository that returns a DTO.
+What the file has to cover, and how to write PHPUnit tests, is in [references/testing.md](references/testing.md).
 
 ### 10. Finish
+
+- Compare the public surface. A line that is gone can break somebody's website: restore it, keep the old name as
+  deprecated, or name it in the report. An old state from Git can be compared as well:
+  `php scripts/surface.php <old> <new>`.
+
+  ```bash
+  php scripts/surface.php <bundle> | diff <workdir>/surface-before.txt -
+  ```
 
 - README: requirements, template examples in Twig, a note on converting custom templates.
 - After every `ecs --fix`, run the tools again in all versions.
@@ -272,5 +223,5 @@ repository needs no Contao in the test: pass a stub of the repository that retur
 - A higher minimum version of Contao or PHP is a breaking change: recommend a new major version, or
   at least a new minor version for `0.x`, so that existing installations are not pulled along.
 - Commit, push and tag only when asked. With Packagist connected, a tag is public within minutes.
-- Report what changes for users, what was verified (with exact versions), what was not, and which old
-  classes still do without services, repositories and DTOs.
+- Give the user the completed migration report: what changes for users, what was verified (with exact versions), what
+  was not, how to go back, and which old classes still do without services, repositories and DTOs.

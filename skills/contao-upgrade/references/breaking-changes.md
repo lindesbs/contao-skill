@@ -1,6 +1,9 @@
 # Breaking changes between Contao versions
 
 Verified against the source of `contao/core-bundle` 4.13.58, 5.7.20 and 6.0.10 (2026-12-29).
+Each section names the versions and the date it was checked with. An entry that was checked later or in another way says
+so itself; do the same when you add one.
+
 Not exhaustive. For other versions and for `news-bundle`, `calendar-bundle`, `faq-bundle` etc. use
 the commands under "Rebuild the list".
 
@@ -13,7 +16,24 @@ the commands under "Rebuild the list".
 | Doctrine DBAL | ^3.7 or ^4.3 | ^4.4 |
 | Templates | Twig and `.html5` | Twig only |
 
+### Doctrine DBAL 3 to 4
+
+Checked in the source of DBAL 3 and 4.6.0 (2026-12-30). 5.7 allows both, 6.0 only DBAL 4, so an installation of 5.7
+may already have it.
+
+| Gone in DBAL 4 | Replacement, also in DBAL 3 |
+|---|---|
+| `Connection::query()`, `exec()`, `executeUpdate()` | `executeQuery()`, `executeStatement()` |
+| `Connection::PARAM_INT_ARRAY`, `PARAM_STR_ARRAY` | `ArrayParameterType::INTEGER`, `ArrayParameterType::STRING` |
+| `Connection::getSchemaManager()` | `createSchemaManager()` |
+| `QueryBuilder::execute()` | `executeQuery()`, `executeStatement()` |
+| `ExpressionBuilder::orX()`, `andX()` | `or()`, `and()` |
+| `Type::getName()` | Compare the class, or look it up in the type registry |
+| Column types `array` and `object` | `json`. **Existing values need a migration** |
+
 ## 4.13 to 5.7
+
+Checked in 4.13.58 and 5.7.20 (2026-12-29).
 
 | Gone | Replacement |
 |---|---|
@@ -88,6 +108,8 @@ A fatal error, but only when the line runs. PHPStan finds them if it checks the 
 
 ## 5.7 to 6.0
 
+Checked in 5.7.20 and 6.0.10 (2026-12-29).
+
 | Gone | Replacement |
 |---|---|
 | `.html5` templates, `TemplateLoader`, `TemplateTrait`, `FrontendTemplateTrait` | Twig |
@@ -118,7 +140,7 @@ Deprecated in 6.0 but still there: the hooks `replaceInsertTags` and `getUserNav
 `FrontendTemplate`, the old `Content*` element classes, the Twig filter `insert_tag_raw` (new name
 `insert_tag_html`, not in 5.7).
 
-Same name, different behaviour (what to do about it is in [no-gos.md](no-gos.md)): `label_callback`
+Same name, different behaviour (what to do about it is in [version-traps.md](version-traps.md)): `label_callback`
 strings are encoded, models cast values and return defaults instead of `null`, `header()` no longer
 reaches the response. Also:
 

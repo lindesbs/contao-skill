@@ -93,3 +93,14 @@
 - **Level:** must
 - **Applies to:** new bundles, development in existing bundles
 - **Check:** review
+
+## CTO-011
+
+**Changes to stored data are tried on a copy with real data, including the way back. The report says how to go back.**
+
+- **Why:** Contao migrations only go forward. Without a backup, a wrong conversion is final.
+- **Level:** must
+- **Applies to:** development in existing bundles, migrations
+- **Exceptions:** Bundles that change no stored data.
+- **Check:** Compare the values before and after, restore the backup
+- **Details:** [data-migration.md](../skills/contao-upgrade/references/data-migration.md)

@@ -48,7 +48,7 @@ rules:
     level: must
     applies_to: [new-bundle, development, migration]
     check: review
-    see: no-gos.md
+    see: version-traps.md
   - id: SEC-008
     title: No passwords, tokens or keys in the repository, in log messages or in test data.
     why: A published secret stays published.

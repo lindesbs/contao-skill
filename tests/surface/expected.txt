@@ -1,0 +1,32 @@
+could not run src/Resources/contao/dca/tl_broken.php, list its entries by hand
+- class tl_acme
+- content element acme_tagged
+- dca column tl_acme.id int(10) unsigned NOT NULL auto_increment
+- dca column tl_acme.lang varchar(5) NOT NULL default ''
+- dca column tl_acme.size {"type":"string","length":64}
++ dca column tl_module.acme_a text NULL
++ dca column tl_module.acme_b char(1) NOT NULL default ''
+- dca field tl_acme.id
+- dca field tl_acme.lang
+- dca field tl_acme.size
++ dca field tl_module.acme_a
++ dca field tl_module.acme_b
+- dca palette tl_acme.default
+- front end module acme_list
++ insert tag acme_a
++ insert tag acme_b
+- insert tags of the replaceInsertTags hook: list them by hand
+- method Acme\EventListener\Foo public function bar(int|null $a,array $b=[]):string|null
++ method Acme\EventListener\Foo public function bar(int|null $a,array $b=[],string $new=""):string|null
+- method tl_acme public function __construct()
+- method tl_acme public function foo(DataContainer $dc)
+- model tl_acme
+- not readable: src/Resources/contao/dca/tl_broken.php
+- requires contao/core-bundle ^4.13
++ requires contao/core-bundle ^5.7
+- requires php ^7.4
++ requires php ^8.3
+- service acme.tags
+- template ce_acme_box
++ template content_element/acme_box
+20 gone, 10 new, 6 unchanged

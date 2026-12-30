@@ -4,12 +4,12 @@
 
 ## COMP-001
 
-**The public surface is listed before the first change, and compared at the end.**
+**The public surface is recorded before the first change, and compared at the end.**
 
 - **Why:** Insert tags, templates and their variables, hooks, services, DCA fields and configuration are used by people you do not know.
 - **Level:** must
 - **Applies to:** development in existing bundles, migrations
-- **Check:** review
+- **Check:** scripts/surface.php
 
 ## COMP-002
 
@@ -47,7 +47,7 @@
 - **Level:** must
 - **Applies to:** new bundles, development in existing bundles, migrations
 - **Check:** review
-- **Details:** [no-gos.md](../skills/contao-upgrade/references/no-gos.md)
+- **Details:** [version-traps.md](../skills/contao-upgrade/references/version-traps.md)
 
 ## COMP-006
 
@@ -76,3 +76,13 @@
 - **Applies to:** development in existing bundles, migrations
 - **Check:** review
 - **Details:** [no-gos.md](../skills/contao-upgrade/references/no-gos.md)
+
+## COMP-009
+
+**Deprecations the bundle causes in Contao, Symfony and Doctrine are listed. Those that end within the supported versions are fixed.**
+
+- **Why:** They are the breaks of the next upgrade. The rest is reported, not rebuilt.
+- **Level:** must
+- **Applies to:** new bundles, development in existing bundles, migrations
+- **Check:** scripts/probe.php
+- **Details:** [testing.md](../skills/contao-upgrade/references/testing.md)

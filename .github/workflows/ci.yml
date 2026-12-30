@@ -24,6 +24,7 @@ jobs:
         run: |
           python3 -c 'import yaml' || sudo apt-get install -y -q python3-yaml
           scripts/build-skills.py --check
+      - run: tests/surface/run.sh
       # The pid file of a crashed database may hold the number of another process by now
       - name: test-app.sh down leaves other processes alone
         run: |
@@ -86,6 +87,26 @@ jobs:
           touch "/tmp/#sql-temptable-other-1-1.MAI"
           skills/contao-upgrade/scripts/test-app.sh up bundle "$RUNNER_TEMP/app"
           ls "/tmp/#sql-temptable-other-1-1.MAI"
+      # Runs the bundle's insert tag inside Contao, once with a deprecated call from the bundle's directory
+      - run: |
+          probe=skills/contao-upgrade/scripts/probe.php
+          mkdir bundle/probe
+          echo '<?php echo $container->get("contao.insert_tag.parser")->replaceInline("[{{date::Y}}]");' > bundle/probe/clean.php
+          echo '<?php trigger_deprecation("acme/test", "1.0", "Old thing");' > bundle/probe/deprecated.php
+          for v in 5.7 6.0; do
+            php $probe "$RUNNER_TEMP/app/app-$v" bundle bundle/probe/clean.php | tee /dev/stderr | grep -qF "[$(date +%Y)]"
+            php $probe "$RUNNER_TEMP/app/app-$v" bundle bundle/probe/deprecated.php > probe.log && exit 1
+            grep -F 'DEPRECATED probe/deprecated.php:1  Since acme/test 1.0: Old thing' probe.log
+          done
+          rm -r bundle/probe
+      # The commands data-migration.md relies on
+      - run: |
+          cd "$RUNNER_TEMP/app/app-6.0"
+          console="php vendor/bin/contao-console"
+          $console contao:backup:create
+          $console contao:migrate --dry-run --no-interaction
+          $console contao:backup:restore --no-interaction
+          APP_DEBUG=1 $console debug:container --deprecations --env=dev
       # Agents in containers often run as root
       - run: |
           sudo env "PATH=$PATH" skills/contao-upgrade/scripts/test-app.sh up bundle "$RUNNER_TEMP/root" 6.0
