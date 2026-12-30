@@ -1,0 +1,7 @@
+{
+    "items": [
+        {"title": "<b>Käse</b> & \"Brot\"", "url": "https://example.com/1?a=1&b=2"},
+        {"title": "Second", "url": "https://example.com/2"},
+        {"title": "Second", "url": "https://example.com/2"}
+    ]
+}

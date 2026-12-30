@@ -1,0 +1,3 @@
+acme_example:
+    resource: ../src/Controller/Api
+    type: attribute

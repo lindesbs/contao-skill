@@ -1,0 +1,4 @@
+acme_example:
+    words_per_minute: 100
+    api_token: '%env(ACME_EXAMPLE_API_TOKEN)%'
+    feed_url: 'http://127.0.0.1:8099/feed.json'
