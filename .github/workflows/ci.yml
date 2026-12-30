@@ -145,8 +145,9 @@ jobs:
       - run: skills/contao-bundle/scripts/matrix.sh bundle "$RUNNER_TEMP/matrix"
       - name: No test was skipped
         run: |
-          grep -h '^OK (' "$RUNNER_TEMP"/matrix/phpunit-5.7.log
-          grep -h '^OK (' "$RUNNER_TEMP"/matrix/phpunit-6.0.log
+          # The line is coloured. With skipped tests it reads "OK, but some tests were skipped!"
+          grep -F 'OK (' "$RUNNER_TEMP/matrix/phpunit-5.7.log"
+          grep -F 'OK (' "$RUNNER_TEMP/matrix/phpunit-6.0.log"
       - if: matrix.profile == 'complex'
         run: |
           for v in 5.7 6.0; do
