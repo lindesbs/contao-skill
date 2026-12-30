@@ -1,0 +1,64 @@
+title: Contao
+rules:
+  - id: CTO-001
+    title: Every claim about a hook, class, service or DCA option is checked in the source of each target version.
+    why: Remembered knowledge is often off by one version, and even deprecation messages are wrong now and then.
+    level: must
+    applies_to: [new-bundle, development, migration]
+    check: grep in `vendor/contao/core-bundle`
+  - id: CTO-002
+    title: Hooks, callbacks, insert tags, cron jobs, elements and modules are registered with the `As…` attributes.
+    why: The registration stands next to the code, and the class can have dependencies.
+    level: must
+    applies_to: [new-bundle, development, migration]
+    exceptions: "`#[AsInsertTag]` does not exist in 4.13."
+    check: review
+  - id: CTO-003
+    title: Palettes of other tables are changed with `PaletteManipulator`, never overwritten.
+    why: Other extensions change them too.
+    level: must
+    applies_to: [new-bundle, development, migration]
+    check: search
+  - id: CTO-004
+    title: New elements and modules are fragment controllers with a Twig template.
+    why: Classes based on `Module` and `ContentElement` are the old way and have no constructor injection.
+    level: must
+    applies_to: [new-bundle, development, migration]
+    check: search
+  - id: CTO-005
+    title: Templates are in `contao/templates`, next to an empty `.twig-root` if there are subfolders.
+    why: Without the file, templates in subfolders are not found in 5.7 and 6.0.
+    level: must
+    applies_to: [new-bundle, development, migration]
+    exceptions: "`src/Resources/contao/templates` in a bundle that is laid out this way."
+    check: bin/console debug:contao-twig
+  - id: CTO-006
+    title: Core templates are extended with `@Contao/…`, not copied.
+    why: They may change in any release.
+    level: must
+    applies_to: [new-bundle, development, migration]
+    check: review
+  - id: CTO-007
+    title: A migration copes with an empty database and returns `false` once the work is done.
+    why: "`shouldRun()` is also called when the table does not exist yet, and a migration that always wants to run blocks the installation."
+    level: must
+    applies_to: [new-bundle, development, migration]
+    check: Run `contao:migrate` twice, on an empty and on a filled database
+  - id: CTO-008
+    title: The package type is `contao-bundle`. It requires `contao/core-bundle`, not `contao/manager-bundle`.
+    why: The bundle also has to work without the Managed Edition.
+    level: must
+    applies_to: [new-bundle, development, migration]
+    check: review
+  - id: CTO-009
+    title: Long-running cron jobs only run on the command line.
+    why: Otherwise a visitor waits for them.
+    level: must
+    applies_to: [new-bundle, development, migration]
+    check: review
+  - id: CTO-010
+    title: Texts for the back end and front end come from language files, at least in English.
+    why: Contao falls back to English when a language is missing.
+    level: must
+    applies_to: [new-bundle, development]
+    check: review

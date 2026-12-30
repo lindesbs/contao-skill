@@ -120,6 +120,9 @@ class MemberRepository
   again does nothing.
 - **Cast in one place**, where the DTO is created. Models return other types than DBAL rows and other types in
   6.0 than in 5.7; behind the repository there are only `int`, `string` and `bool`.
+- From PHPStan level 9 on, casting a value from a row or from a field of your own in a model is an error, because
+  its type is `mixed`. Describe the source instead of silencing it:
+  `/** @var list<array{id: int|string, stars: int|string}> $rows */` above the query.
 - Return a DTO, `null`, `list<Foo>` or a single value such as a count. Never a model, a `Collection`, a
   `Result` or a row.
 - Write the values as they are stored and read them the same way. Decoding belongs to the output, see step 8 in

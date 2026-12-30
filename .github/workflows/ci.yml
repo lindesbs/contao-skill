@@ -20,6 +20,10 @@ jobs:
           node-version: 24
       - run: shellcheck --severity=warning skills/*/scripts/*.sh
       - run: npx -y skills add . --list
+      - name: The generated standards match the rules
+        run: |
+          python3 -c 'import yaml' || sudo apt-get install -y -q python3-yaml
+          scripts/build-skills.py --check
       # The pid file of a crashed database may hold the number of another process by now
       - name: test-app.sh down leaves other processes alone
         run: |

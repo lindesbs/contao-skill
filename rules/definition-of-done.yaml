@@ -1,0 +1,33 @@
+title: Definition of Done
+rules:
+  - id: DOD-001
+    title: Every rule with the level "must" is met. Deviations are in the report with a reason.
+    why: A silent deviation looks like a mistake later on.
+    level: must
+    applies_to: [new-bundle, development, migration]
+    check: review
+  - id: DOD-002
+    title: All checks of the chosen profile are green in every target version, and ran again after the last change.
+    why: "`ecs --fix` changes comparisons too."
+    level: must
+    applies_to: [new-bundle, development, migration]
+    check: scripts/matrix.sh
+  - id: DOD-003
+    title: The complete diff was read and checked against the no-gos.
+    why: The search commands only find candidates.
+    level: must
+    applies_to: [new-bundle, development, migration]
+    check: review
+    see: no-gos.md
+  - id: DOD-004
+    title: The report says what changes for users, what was checked with which exact versions, and what was not.
+    why: The user decides on the release from it.
+    level: must
+    applies_to: [new-bundle, development, migration]
+    check: review
+  - id: DOD-005
+    title: Nothing was committed, pushed, tagged or published unless the user asked for it.
+    why: With Packagist connected, a tag is public within minutes.
+    level: must
+    applies_to: [new-bundle, development, migration]
+    check: review

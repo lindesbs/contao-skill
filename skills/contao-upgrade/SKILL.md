@@ -40,6 +40,9 @@ it is and goes into the report, unless the user asks to convert it as well. Read
 [references/architecture.md](references/architecture.md) before writing or migrating a class. It holds the
 exact scope, examples for all three and the traps.
 
+All rules with their IDs, reasons and exceptions are in [references/standards.md](references/standards.md).
+Read it once before the first change.
+
 ## Workflow
 
 ### 1. Take stock
@@ -118,6 +121,11 @@ search command for existing code.
 Copy `assets/ecs.php`, `assets/rector.php` and `assets/phpstan.dist.neon` into the bundle and
 adjust the paths (add `tests/` if it exists). The rule sets come from the official Contao packages.
 Add custom rules only if the user asks for them.
+
+`assets/phpstan.dist.neon` is the profile **legacy**, the default for an upgrade: level 6 with the same exception
+as the core. Use another profile from [references/standards.md](references/standards.md) only if the user asks
+for it, or if the bundle already has a higher level. For **standard** set `level: 8`, for **strict** set
+`level: 10` and delete the `ignoreErrors` block. Never lower the level a bundle has.
 
 If the bundle has Twig templates, copy `assets/twig-cs-fixer.php` as `.twig-cs-fixer.php` and adjust the
 template path. It holds the core's rules, including names in snake_case. Do not rename a published
@@ -257,6 +265,7 @@ repository needs no Contao in the test: pass a stub of the repository that retur
 
 - README: requirements, template examples in Twig, a note on converting custom templates.
 - After every `ecs --fix`, run the tools again in all versions.
+- Go through the "Definition of Done" in [references/standards.md](references/standards.md).
 - Check the complete diff against [references/no-gos.md](references/no-gos.md) and
   [references/architecture.md](references/architecture.md). The second search command in the no-gos finds database
   access and container calls outside the repositories. In the classes you wrote or migrated it must find nothing.

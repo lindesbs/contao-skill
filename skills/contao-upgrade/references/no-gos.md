@@ -41,7 +41,7 @@ source of 5.7 and 6.0 (2026-12-29). **Tested** means executed in installations o
 - **No unsolicited refactoring.** No style conversion, renaming or moving of files along the way. It
   hides the changes that matter. Services, repositories and DTOs are mandatory in the classes you write or
   migrate, see [architecture.md](architecture.md); that is no licence to rebuild the rest.
-- **No silencing.** No `@`, no PHPStan baseline, no blanket `ignoreErrors`, no `catch (\Throwable)` just to
+- **No silencing.** No `@`, no PHPStan baseline for new errors, no blanket `ignoreErrors`, no `catch (\Throwable)` just to
   turn a check green. Fix the cause or report it.
 - **No changes in `vendor/`**, and no copies of core classes. Decorate the service instead. Classes marked
   `@internal` and constructors of core services are not covered by Contao's compatibility promise.

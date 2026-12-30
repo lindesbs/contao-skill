@@ -39,6 +39,7 @@ What it brings along:
 | [SKILL.md](skills/contao-upgrade/SKILL.md) | Workflow from taking stock to the release |
 | [breaking-changes.md](skills/contao-upgrade/references/breaking-changes.md) | What is gone from 4.13 to 5.7 to 6.0, checked against the core source, plus commands for other versions |
 | [architecture.md](skills/contao-upgrade/references/architecture.md) | Mandatory rules for services, repositories and DTOs, with examples checked in 5.7 and 6.0 |
+| [standards.md](skills/contao-upgrade/references/standards.md) | All rules for migrations with ID, reason, exceptions and check, plus the quality profiles legacy, standard and strict |
 | [no-gos.md](skills/contao-upgrade/references/no-gos.md) | What does not belong in a bundle: security, traps between 5.7 and 6.0, outdated habits, plus a search command |
 | [assets/](skills/contao-upgrade/assets) | Config templates for ECS, PHPStan, Rector, Twig-CS-Fixer and EditorConfig |
 | [matrix.sh](skills/contao-upgrade/scripts/matrix.sh) | Installs a bundle against several Contao versions and runs the tools and the bundle's tests |
@@ -62,6 +63,17 @@ not modified.
 Contao 4.9 to 5.7 and 6.0. That bundle has an insert tag and templates, but no DCA, content elements
 or modules; the entries on those topics come from reading the core source. Reports and corrections
 are welcome as issues or pull requests.
+
+## Changing the rules
+
+The rules live in [rules/](rules) and the quality profiles in [profiles/](profiles). The readable
+[standards/](standards) and the `references/standards.md` in the skill are generated from them, because skills are
+installed one by one and each needs its own copy. After a change run the following command (it needs Python with
+PyYAML). CI fails if you forget it.
+
+```bash
+scripts/build-skills.py
+```
 
 ## License
 
