@@ -1,0 +1,2 @@
+acme_branch:
+    api_token: '%env(ACME_BRANCH_API_TOKEN)%'

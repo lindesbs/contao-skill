@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - run: shellcheck --severity=warning skills/*/scripts/*.sh
+      - run: shellcheck --severity=warning skills/*/scripts/*.sh tests/develop/run.sh
       - run: npx -y skills add . --list
       - name: The generated standards match the rules
         run: |
@@ -176,3 +176,47 @@ jobs:
         run: tail -n 40 "$RUNNER_TEMP"/matrix/*.log "$RUNNER_TEMP"/app/*.log /tmp/contao-db.*/*.log
       - if: always()
         run: skills/contao-bundle/scripts/test-app.sh down "$RUNNER_TEMP/app"
+
+  # The examples in the guides of contao-develop are one bundle
+  examples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ACME_BRANCH_API_TOKEN: secret
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: intl, pdo_mysql, pdo_sqlite
+          coverage: none
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: sudo apt-get update -q && sudo apt-get install -y -q mariadb-server
+      - run: |
+          php skills/contao-bundle/scripts/create.php acme/branch-bundle bundle --profile=api,content-element --author=CI
+          python3 tests/develop/extract.py bundle
+          composer validate --strict --working-dir=bundle
+      - run: skills/contao-develop/scripts/matrix.sh bundle "$RUNNER_TEMP/matrix"
+      - name: No test was skipped
+        run: |
+          grep -F 'OK (' "$RUNNER_TEMP/matrix/phpunit-5.7.log"
+          grep -F 'OK (' "$RUNNER_TEMP/matrix/phpunit-6.0.log"
+      - run: npm install --no-audit --no-fund && npm run build && rm -r node_modules
+        working-directory: bundle
+      - run: |
+          for v in 5.7 6.0; do
+            mkdir -p "$RUNNER_TEMP/app/app-$v/config"
+            cp tests/develop/config.yaml "$RUNNER_TEMP/app/app-$v/config/"
+          done
+          skills/contao-develop/scripts/test-app.sh up bundle "$RUNNER_TEMP/app"
+      - run: |
+          for v in 5.7 6.0; do
+            php skills/contao-develop/scripts/probe.php "$RUNNER_TEMP/app/app-$v" bundle skills/contao-develop/scripts/smoke.php
+          done
+      - run: tests/develop/run.sh "$RUNNER_TEMP/app" bundle
+      - if: failure()
+        run: tail -n 40 "$RUNNER_TEMP"/matrix/*.log "$RUNNER_TEMP"/app/*.log /tmp/contao-db.*/*.log
+      - if: always()
+        run: skills/contao-develop/scripts/test-app.sh down "$RUNNER_TEMP/app"

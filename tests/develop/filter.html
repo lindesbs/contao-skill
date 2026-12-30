@@ -1,0 +1,8 @@
+<script>
+setTimeout(() => {
+    const query = document.querySelector('input[type="search"]');
+    query.value = ' HAMB';
+    query.dispatchEvent(new Event('input', { bubbles: true }));
+    document.body.dataset.visible = [...document.querySelectorAll('li:not([hidden]) strong')].map((name) => name.textContent).join();
+}, 100);
+</script>
