@@ -14,6 +14,7 @@ use Contao\Controller;
 use Contao\CoreBundle\Exception\PageNotFoundException;
 use Contao\CoreBundle\Security\DataContainer\DeleteAction;
 use Contao\CoreBundle\Security\DataContainer\UpdateAction;
+use Contao\CoreBundle\Session\Attribute\ArrayAttributeBag;
 use Contao\Input;
 use Contao\ModuleModel;
 use Contao\PageModel;
@@ -136,7 +137,11 @@ $connection->insert('tl_user', ['username' => 'root', 'name' => 'Root', 'email' 
 
 $request = Request::create('https://example.com/contao/acme-branch/overview');
 $request->attributes->set('_scope', 'backend');
-$request->setSession(new Session(new MockArraySessionStorage()));
+$session = new Session(new MockArraySessionStorage());
+$bag = new ArrayAttributeBag('_contao_be_attributes');
+$bag->setName('contao_backend');
+$session->registerBag($bag);
+$request->setSession($session);
 $container->get('request_stack')->push($request);
 Controller::loadDataContainer('tl_acme_branch');
 
