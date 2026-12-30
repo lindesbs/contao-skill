@@ -135,6 +135,10 @@ how, based on the DCA. In 6.0 it decodes the noted columns. For a bundle this me
   treated. Removing one of them for 6.0 also changes how 5.7 stores and later decodes the data.
 - Columns without an `inputType`, with a selection widget (`select`, `checkbox`, `fileTree`, …) or missing
   from the DCA are left alone. If the bundle stored encoded text there, it needs its own migration.
+- The fields `playerSize`, `playerOptions`, `playerStart`, `playerStop`, `playerTitle`, `playerCaption`,
+  `playerAspect`, `playerPreload` and `playerColor` of `tl_content` are no longer columns, they move into the
+  JSON column `jsonData`. SQL on them fails, the model still has them. Since 5.7 the same column holds
+  the editable DCA fields that have no `sql` key, unless they have a `save_callback` or `input_field_callback`.
 - File hashes change from MD5 to xxHash. Do not store `tl_files.hash` or compare it with `md5_file()`.
   Before the update to 6.0 run `contao:migrate` and `contao:filesync` in 5.7.
 

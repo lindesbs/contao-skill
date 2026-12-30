@@ -11,7 +11,7 @@ source of 5.7 and 6.0 (2026-12-29). **Tested** means executed in installations o
 
 | No-go | Why | Instead |
 |---|---|---|
-| Variables inside an SQL string | SQL injection | DBAL parameters or `Database::prepare('… WHERE id=?')->execute($id)` |
+| Variables inside an SQL string | SQL injection | DBAL parameters, in legacy code `Database::prepare('… WHERE id=?')->execute($id)` |
 | <code>&#124;raw</code> on anything an editor or visitor can enter | XSS, at the latest in 6.0, where the database holds raw input | <code>&#124;sanitize_html('contao')</code> |
 | <code>&#124;insert_tag_raw&#124;raw</code> | **Tested:** 5.7 outputs a `<script>` from the data, 6.0 shows the markup as text | <code>&#124;sanitize_html('contao')&#124;insert_tag_raw</code> works in both; `insert_tag_html` only exists from 6.0 on |
 | Replacing insert tags in visitor input | The visitor can run any insert tag. **Tested:** the Symfony request passes `{{…}}` through | Replace only in editor content, otherwise `Input::encodeInsertTags()` |
@@ -39,7 +39,8 @@ source of 5.7 and 6.0 (2026-12-29). **Tested** means executed in installations o
 ## During the upgrade
 
 - **No unsolicited refactoring.** No style conversion, renaming or moving of files along the way. It
-  hides the changes that matter.
+  hides the changes that matter. Services, repositories and DTOs are mandatory in the classes you write or
+  migrate, see [architecture.md](architecture.md); that is no licence to rebuild the rest.
 - **No silencing.** No `@`, no PHPStan baseline, no blanket `ignoreErrors`, no `catch (\Throwable)` just to
   turn a check green. Fix the cause or report it.
 - **No changes in `vendor/`**, and no copies of core classes. Decorate the service instead. Classes marked
@@ -52,17 +53,22 @@ source of 5.7 and 6.0 (2026-12-29). **Tested** means executed in installations o
   table and column exist, and return `false` once the work is done.
 - **No palettes edited with `str_replace()` or overwritten.** Other extensions change them too. Use
   `PaletteManipulator`.
-- **No generic names** for tables, fields, insert tags and templates. All extensions share them. Use a prefix.
+- **No generic names** for tables, fields, insert tags, templates, service IDs, parameters and routes. All
+  extensions share them. Use a prefix.
 - **No long-running cron jobs in web requests.** Check the `$scope` parameter and throw
   `CronExecutionSkippedException` outside `Cron::SCOPE_CLI`.
 
 ## Old habits
 
-Still runs in 5.7 and 6.0, so it does not have to be replaced for the upgrade. Do not use it in new code;
-most of it is announced to go in Contao 7.
+Still runs in 5.7 and 6.0, so it does not have to be replaced for the upgrade. Do not use it in classes you
+write or migrate; much of it is announced to go in Contao 7.
 
-| No-go in new code | Instead |
+| No-go in classes you write or migrate | Instead |
 |---|---|
+| SQL, `Connection`, `Database` or `Model::find…()` outside a repository | Repository, see [architecture.md](architecture.md). Exception: migrations |
+| Models, `Result` objects or row arrays passed between your own classes | DTO |
+| Static helper classes, logic in DCA files, `config.php` or models | Service |
+| The same class defined explicitly and loaded with `resource:` | One of the two. Otherwise it is registered twice and its hooks run twice |
 | `global $objPage`, `$GLOBALS['objPage']` | `contao.routing.page_finder` |
 | `$GLOBALS['TL_LANGUAGE']` | Locale of the request |
 | `$_GET`, `$_POST`, `$_COOKIE`, `$_SESSION` | Symfony request and session. Before storing a request value, see "Storing a value from the Symfony request" above |
@@ -89,4 +95,13 @@ grep -rnE --include='*.php' --include='*.twig' --include='*.html5' --include='*.
   -e '(SELECT|UPDATE|DELETE|INSERT|WHERE)\b.*["'"'"'] *\. *\$|"[^"]*(SELECT|UPDATE|DELETE|INSERT|WHERE)\b[^"]*\$[a-z]' \
   -e 'objPage\b|TL_LANGUAGE|activeRecord|getFrontendUrl|hasAccess\(|isMemberOf\(|setCookie\(|sendFileToBrowser' \
   -e 'str_replace\(.*palettes|extends (Module|ContentElement|Hybrid)\b' .
+```
+
+Database access and container calls outside repositories, see [architecture.md](architecture.md):
+
+```bash
+grep -rnE --include='*.php' --exclude-dir=vendor --exclude-dir=tests --exclude-dir=Repository --exclude-dir=Migration \
+  -e 'Database::getInstance|->Database\b|\bDBAL.Connection\b|(createQueryBuilder|execute(Query|Statement)) *\(' \
+  -e '\w*Model::(find|count|class)|new \w+Model\b|->save\(\)' \
+  -e 'getContainer\(\)->get\(' .
 ```
