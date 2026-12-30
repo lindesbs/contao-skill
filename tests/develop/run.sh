@@ -18,7 +18,7 @@ app() { # version
   # Cron job and message
   mkdir -p "$dir/var/acme_branch"
   echo 'Cron;Bremen' >"$dir/var/acme_branch/import.csv"
-  console contao:cron --force 'Acme\BranchBundle\Cron\ImportBranchesCron'
+  console contao:cron --force acme_branch.cron.import_branches
   console messenger:consume contao_prio_low --time-limit=10
   sql "SELECT alias FROM tl_acme_branch WHERE city = 'Bremen'" | grep -F cron
   [ -z "$(ls "$dir/var/acme_branch")" ]

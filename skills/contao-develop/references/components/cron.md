@@ -187,10 +187,10 @@ class ImportBranchesCronTest extends TestCase
 In a real Contao, `contao:cron:list` shows the job and this runs it now:
 
 ```bash
-vendor/bin/contao-console contao:cron --force 'Acme\BranchBundle\Cron\ImportBranchesCron'
+vendor/bin/contao-console contao:cron --force acme_branch.cron.import_branches
 ```
 
-The name is the class, plus `::method` if the attribute is at a method.
+The name is the service ID, plus `::method` if the attribute is at a method.
 
 ## Versions
 
