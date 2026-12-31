@@ -167,6 +167,21 @@ the element itself come from this model, not from a repository.
 - Cache tags. If the old code tagged the response with a model, tag it by name:
   `$this->tagResponse('contao.db.tl_member.'.$member->id)`.
 
+## Names
+
+New classes and templates are named as in the core:
+
+| What | Class | Name derived from it |
+|---|---|---|
+| Content element | `Controller\ContentElement\FooBarController` | Type `foo_bar`, template `content_element/foo_bar` |
+| Front end module | `Controller\FrontendModule\FooBarController` | Type `foo_bar`, template `frontend_module/foo_bar` |
+| DCA callback | `EventListener\DataContainer\FooBarListener` | – |
+| Hook or event | `EventListener\FooBarListener` | – |
+| Migration | `Migration\FooBarMigration` | – |
+| Model of `tl_foo_bar` | `Model\FooBarModel`, registered in `TL_MODELS` | – |
+| Repository of `tl_foo_bar` | `Repository\FooBarRepository` | Service `vendor_bundle.repository.foo_bar` |
+| DTO | `Dto\FooBar`, without a suffix | – |
+
 ## Quality
 
 ECS and Rector take care of formatting and types. They do not see this:

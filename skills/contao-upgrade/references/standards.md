@@ -44,6 +44,7 @@ In brackets: who checks it. `search` is a search command in [no-gos.md](no-gos.m
 - **CTO-007** must [Run `contao:migrate` twice, on an empty and on a filled database]: A migration copes with an empty database and returns `false` once the work is done. `shouldRun()` is also called when the table does not exist yet, and a migration that always wants to run blocks the installation.
 - **CTO-008** must [review]: The package type is `contao-bundle`. It requires `contao/core-bundle`, not `contao/manager-bundle`. The bundle also has to work without the Managed Edition.
 - **CTO-009** must [review]: Long-running cron jobs only run on the command line. Otherwise a visitor waits for them.
+- **CTO-011** must [Compare the values before and after, restore the backup]: Changes to stored data are tried on a copy with real data, including the way back. The report says how to go back. Contao migrations only go forward. Without a backup, a wrong conversion is final. **Except:** Bundles that change no stored data. See [data-migration.md](data-migration.md).
 
 ## Architecture
 
@@ -61,7 +62,7 @@ In brackets: who checks it. `search` is a search command in [no-gos.md](no-gos.m
 - **SEC-004** must [search]: Serialized database values are read with `StringUtil::deserialize()`, never with `unserialize()`. Object injection. See [no-gos.md](no-gos.md).
 - **SEC-005** must [search]: Routes that change something check the request token or authenticate themselves. Cross-site request forgery. See [no-gos.md](no-gos.md).
 - **SEC-006** must [review]: Permissions are checked on the server with `isGranted()` or a voter, not by hiding a button. The URL still works. See [no-gos.md](no-gos.md).
-- **SEC-007** must [review]: Request values are stored the way the version stores its own data, encoded in 5.7 and raw in 6.0. 5.7 prints database values unescaped in many places. See [no-gos.md](no-gos.md).
+- **SEC-007** must [review]: Request values are stored the way the version stores its own data, encoded in 5.7 and raw in 6.0. 5.7 prints database values unescaped in many places. See [version-traps.md](version-traps.md).
 - **SEC-008** must [review]: No passwords, tokens or keys in the repository, in log messages or in test data. A published secret stays published.
 - **SEC-009** must [composer audit]: Known vulnerabilities in the installed packages are named in the report. The test scripts install old versions on purpose and do not stop at advisories.
 
@@ -75,14 +76,15 @@ In brackets: who checks it. `search` is a search command in [no-gos.md](no-gos.m
 
 ## Compatibility
 
-- **COMP-001** must [review]: The public surface is listed before the first change, and compared at the end. Insert tags, templates and their variables, hooks, services, DCA fields and configuration are used by people you do not know.
+- **COMP-001** must [scripts/surface.php]: The public surface is recorded before the first change, and compared at the end. Insert tags, templates and their variables, hooks, services, DCA fields and configuration are used by people you do not know.
 - **COMP-002** must [review]: What others may use stays until the next major version and reports itself with `trigger_deprecation()` or `deprecated:`. An update must not break a website without warning. See [architecture.md](architecture.md).
 - **COMP-003** must [review]: New classes that nobody is meant to extend or call are `@internal`. They may then change in any release.
 - **COMP-004** must [review]: Classes marked `@internal` in Contao or Symfony are not used. They are not covered by any promise. The tools do not report it.
-- **COMP-005** must [review]: Code asks for the feature with `class_exists()` or `method_exists()`, not for the version. The version says nothing about the feature. See [no-gos.md](no-gos.md).
+- **COMP-005** must [review]: Code asks for the feature with `class_exists()` or `method_exists()`, not for the version. The version says nothing about the feature. See [version-traps.md](version-traps.md).
 - **COMP-006** must [review]: `require` lists every package whose classes `src/` uses, and only versions that were tested. What the core brings along today may be gone tomorrow.
 - **COMP-007** must [review]: A higher minimum version of Contao or PHP comes with a new major version, or a new minor version for `0.x`. Existing installations are not pulled along by accident.
 - **COMP-008** must [review]: No unsolicited refactoring. Old code that works in every target version is reported, not rebuilt. It hides the changes that matter. See [no-gos.md](no-gos.md).
+- **COMP-009** must [scripts/probe.php]: Deprecations the bundle causes in Contao, Symfony and Doctrine are listed. Those that end within the supported versions are fixed. They are the breaks of the next upgrade. The rest is reported, not rebuilt. See [testing.md](testing.md).
 
 ## Testing
 

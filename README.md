@@ -40,10 +40,14 @@ What it brings along:
 | [breaking-changes.md](skills/contao-upgrade/references/breaking-changes.md) | What is gone from 4.13 to 5.7 to 6.0, checked against the core source, plus commands for other versions |
 | [architecture.md](skills/contao-upgrade/references/architecture.md) | Mandatory rules for services, repositories and DTOs, with examples checked in 5.7 and 6.0 |
 | [standards.md](skills/contao-upgrade/references/standards.md) | All rules for migrations with ID, reason, exceptions and check, plus the quality profiles legacy, standard and strict |
-| [no-gos.md](skills/contao-upgrade/references/no-gos.md) | What does not belong in a bundle: security, traps between 5.7 and 6.0, outdated habits, plus a search command |
+| [version-traps.md](skills/contao-upgrade/references/version-traps.md) | What works in 5.7 and breaks in 6.0, or the other way round |
+| [no-gos.md](skills/contao-upgrade/references/no-gos.md) | What does not belong in a bundle: security, architecture, compatibility, coding style, plus search commands |
+| [templates.md](skills/contao-upgrade/references/templates.md), [testing.md](skills/contao-upgrade/references/testing.md), [data-migration.md](skills/contao-upgrade/references/data-migration.md) | Details the agent only reads when the bundle needs them, including the way back after a failed migration |
 | [assets/](skills/contao-upgrade/assets) | Config templates for ECS, PHPStan, Rector, Twig-CS-Fixer and EditorConfig |
 | [matrix.sh](skills/contao-upgrade/scripts/matrix.sh) | Installs a bundle against several Contao versions and runs the tools and the bundle's tests |
 | [test-app.sh](skills/contao-upgrade/scripts/test-app.sh) | Sets up real Contao installations with a throwaway MariaDB |
+| [surface.php](skills/contao-upgrade/scripts/surface.php) | Lists what others may rely on in a bundle (tables, fields, types, templates, services, methods, …) and compares two states |
+| [probe.php](skills/contao-upgrade/scripts/probe.php) | Runs your checks inside a real Contao and reports the deprecations the bundle causes |
 
 **Requirements:** PHP, Composer, curl, jq and network access to Packagist. `matrix.sh` also needs
 rsync, `test-app.sh` a local MariaDB server. The scripts are written in Bash.

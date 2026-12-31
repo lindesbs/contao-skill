@@ -1,0 +1,7 @@
+services:
+    _defaults:
+        public: true
+    acme.tags:
+        class: Acme\Tags
+        tags:
+            - { name: contao.content_element, category: texts, type: acme_tagged }

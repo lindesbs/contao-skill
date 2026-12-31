@@ -70,7 +70,7 @@
 - **Level:** must
 - **Applies to:** new bundles, development in existing bundles, migrations
 - **Check:** review
-- **Details:** [no-gos.md](../skills/contao-upgrade/references/no-gos.md)
+- **Details:** [version-traps.md](../skills/contao-upgrade/references/version-traps.md)
 
 ## SEC-008
 

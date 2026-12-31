@@ -1,11 +1,11 @@
 title: Compatibility
 rules:
   - id: COMP-001
-    title: The public surface is listed before the first change, and compared at the end.
+    title: The public surface is recorded before the first change, and compared at the end.
     why: Insert tags, templates and their variables, hooks, services, DCA fields and configuration are used by people you do not know.
     level: must
     applies_to: [development, migration]
-    check: review
+    check: scripts/surface.php
   - id: COMP-002
     title: What others may use stays until the next major version and reports itself with `trigger_deprecation()` or `deprecated:`.
     why: An update must not break a website without warning.
@@ -31,7 +31,7 @@ rules:
     level: must
     applies_to: [new-bundle, development, migration]
     check: review
-    see: no-gos.md
+    see: version-traps.md
   - id: COMP-006
     title: "`require` lists every package whose classes `src/` uses, and only versions that were tested."
     why: What the core brings along today may be gone tomorrow.
@@ -51,3 +51,10 @@ rules:
     applies_to: [development, migration]
     check: review
     see: no-gos.md
+  - id: COMP-009
+    title: Deprecations the bundle causes in Contao, Symfony and Doctrine are listed. Those that end within the supported versions are fixed.
+    why: They are the breaks of the next upgrade. The rest is reported, not rebuilt.
+    level: must
+    applies_to: [new-bundle, development, migration]
+    check: scripts/probe.php
+    see: testing.md
