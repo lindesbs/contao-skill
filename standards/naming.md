@@ -8,7 +8,7 @@
 
 - **Why:** Contao derives type and template from the class name.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews
 - **Check:** review
 
 ## NAM-002
@@ -17,7 +17,7 @@
 
 - **Why:** All extensions share these names.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews
 - **Exceptions:** Published names stay as they are.
 - **Check:** review
 
@@ -27,7 +27,7 @@
 
 - **Why:** Symfony's coding standard.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews
 - **Exceptions:** Controllers use their class name as service ID.
 - **Check:** review
 
@@ -37,7 +37,7 @@
 
 - **Why:** Symfony's coding standard.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews
 - **Check:** review
 
 ## NAM-005

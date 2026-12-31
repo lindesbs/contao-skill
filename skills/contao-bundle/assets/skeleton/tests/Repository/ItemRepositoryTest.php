@@ -13,9 +13,11 @@ use Contao\CoreBundle\Framework\ContaoFramework;
 // @endif
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
 
+#[Group('integration')]
 #[RequiresPhpExtension('pdo_sqlite')]
 class ItemRepositoryTest extends TestCase
 {

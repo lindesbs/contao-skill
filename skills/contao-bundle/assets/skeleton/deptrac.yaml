@@ -1,0 +1,32 @@
+# Who may use what in src/. A class that is in no layer may be used everywhere.
+deptrac:
+  paths:
+    - ./src
+  layers:
+    - name: Repository
+      collectors:
+        - { type: directory, value: src/Repository/.* }
+    - name: Migration
+      collectors:
+        - { type: directory, value: src/Migration/.* }
+    - name: Dto
+      collectors:
+        - { type: directory, value: src/Dto/.* }
+    - name: Code
+      collectors:
+        - type: bool
+          must:
+            - { type: directory, value: src/.* }
+          must_not:
+            - { type: directory, value: src/(Repository|Migration|Dto)/.* }
+    - name: Database
+      collectors:
+        - { type: classLike, value: '^(Doctrine\\DBAL\\(Connection$|Query\\)|Contao\\Database(\\|$))' }
+    - name: Contao
+      collectors:
+        - { type: classLike, value: '^Contao\\(?!Database(\\|$))' }
+  ruleset:
+    Repository: [Database, Contao, Dto]
+    Migration: [Database, Contao, Repository, Dto]
+    Dto: []
+    Code: [Repository, Dto, Contao]

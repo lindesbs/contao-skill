@@ -1,0 +1,40 @@
+error critical confirmed SEC-001 Input of the visitor is part of an SQL statement: src/Repository/NoteRepository.php:21
+error critical check SEC-003 Insert tags are replaced in input of the visitor: src/Service/NoteService.php:35
+error high check COMP-010 `child_record_callback` does not exist from Contao 6.0 on: contao/dca/tl_content.php:5
+error high check COMP-010 The template format `.html5` does not exist from Contao 6.0 on: contao/templates/mod_note.html5:1
+error high check COMP-010 `ServiceAnnotation` does not exist from Contao 6.0 on: src/EventListener/OldListener.php:7
+error high check COMP-010 `@Hook` does not exist from Contao 6.0 on: src/EventListener/OldListener.php:12
+error high check COMP-010 `Controller::replaceInsertTags` does not exist from Contao 5.7 on: src/Service/NoteService.php:35
+error high confirmed CTO-008 The package type is not `contao-bundle`: composer.json:3
+error high check SEC-001 A variable is part of an SQL statement: src/Repository/NoteRepository.php:22
+error high check SEC-001 A variable is part of an SQL statement: src/Repository/NoteRepository.php:23
+error high check SEC-001 A variable is part of an SQL statement: src/Repository/NoteRepository.php:27
+error high check SEC-001 A variable is part of an SQL statement: src/Repository/NoteRepository.php:30
+error high check SEC-002 `|raw` turns off the escaping: contao/templates/note.html.twig:2
+error high check SEC-004 `unserialize()` creates objects from the data: src/Service/NoteService.php:25
+error high check SEC-008 This looks like a password or key: src/Service/NoteService.php:12
+error high check SEC-010 `exec()` runs a command or code: src/Service/NoteService.php:24
+error medium confirmed A11Y-001 An image has no `alt` attribute: contao/templates/note.html.twig:4
+error medium check A11Y-002 A form field has no label: contao/templates/note.html.twig:7
+error medium check A11Y-003 Something that is not a button reacts to clicks: contao/templates/note.html.twig:10
+error medium confirmed COMP-006 A development tool is in `require`: composer.json:6
+error medium confirmed CTO-008 The bundle requires `contao/manager-bundle`: composer.json:5
+error medium confirmed PHP-008 Debug output `dump()`: src/Service/NoteService.php:26
+error medium check SEC-005 The route changes something, but nothing makes Contao check the request token: src/Controller/NoteController.php:12
+recommendation medium check ARCH-002 Database access outside a repository: src/Service/NoteService.php:8
+recommendation medium confirmed COMP-006 A version constraint has no upper limit: composer.json:7
+recommendation medium check PERF-001 A query runs in a loop: src/Service/NoteService.php:21
+recommendation medium check PERF-004 A request to another server without a timeout: src/Service/NoteService.php:29
+recommendation medium confirmed PHP-002 More than one class in a file: src/EventListener/OldListener.php:18
+recommendation medium check PHP-006 An exception disappears without a trace: src/Service/NoteService.php:30
+recommendation medium check SF-001 A service is taken from the container: src/Service/NoteService.php:33
+recommendation low check A11Y-005 The outline of the focus is removed: public/note.css:1
+recommendation low confirmed COMP-006 The PHP version is missing in `require`: composer.json:4
+recommendation low confirmed CTO-012 JavaScript in an HTML attribute: contao/templates/note.html.twig:10
+recommendation low check CTO-012 `$_GET` is an old way that works around Symfony: src/Service/NoteService.php:35
+recommendation low confirmed DOC-001 There is no README: composer.json:1
+recommendation low confirmed DOC-005 Description, licence or the `LICENSE` file is missing: composer.json:1
+recommendation low confirmed PHP-001 No `declare(strict_types=1)`: src/Service/NoteService.php:1
+recommendation low check PHP-006 An error is silenced with `@`: src/Service/NoteService.php:29
+recommendation low confirmed SF-002 The services use autowiring: config/services.yaml:3
+recommendation low confirmed TEST-005 There are no tests: composer.json:1

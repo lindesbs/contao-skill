@@ -6,6 +6,8 @@
 |---|---|---|---|
 | For | Upgrades and existing bundles. The default for migrations. | Existing bundles that are actively developed, if the user wants more than legacy. | The default for new bundles. |
 | PHPStan level | 6 | 8 | 10 |
-| Ignore `missingType.iterableValue` | Yes | Yes | No |
+| Ignore `missingType.iterableValue` | Yes | No | No |
 | PHPStan baseline | Only for errors that existed before, never for new ones | Only with a reason per entry | None |
 | PHPUnit | Existing tests stay green | Required for new logic | Required |
+| Architecture check with Deptrac | Optional | Yes, if the bundle has the directories | Yes |
+| Mutation tests | No | Optional | Recommended for calculations |

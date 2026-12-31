@@ -8,7 +8,7 @@
 
 - **Why:** It can be injected, replaced and tested.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews
 - **Check:** review
 - **Details:** [architecture.md](../skills/contao-upgrade/references/architecture.md)
 
@@ -18,9 +18,9 @@
 
 - **Why:** Differences between the versions and between models and rows are handled in one place.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews
 - **Exceptions:** Migrations use the connection directly.
-- **Check:** search
+- **Check:** search, deptrac
 - **Details:** [architecture.md](../skills/contao-upgrade/references/architecture.md)
 
 ## ARCH-003
@@ -29,7 +29,7 @@
 
 - **Why:** Models and rows have other types in 5.7 than in 6.0, a DTO has the same ones everywhere.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews
 - **Exceptions:** Signatures that Contao dictates.
 - **Check:** review
 - **Details:** [architecture.md](../skills/contao-upgrade/references/architecture.md)
@@ -40,7 +40,7 @@
 
 - **Why:** The logic can then be used and tested without a request.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews
 - **Check:** review
 - **Details:** [architecture.md](../skills/contao-upgrade/references/architecture.md)
 
@@ -50,6 +50,6 @@
 
 - **Why:** "Do not over-engineer!", says the `AGENTS.md` of the core.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews
 - **Exceptions:** Extension points that are meant for other bundles.
 - **Check:** review

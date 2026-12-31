@@ -1,21 +1,26 @@
 #!/usr/bin/env bash
 # Sets up a throwaway installation with the bundle and its own MariaDB per Contao version.
-# Usage: test-app.sh up <bundle> <workdir> [version ...]   (default: 5.7 6.0)
+# Usage: test-app.sh up [--legacy-compatibility] <bundle> <workdir> [version ...]   (default: 5.7 6.0)
 #        test-app.sh down <workdir>
+# --legacy-compatibility also installs packages with known vulnerabilities, for old versions of Contao.
 # Environment: PHP=/path/to/php
 set -u
-usage() { sed -n '2,5p' "$0"; exit 2; }
-# Old Contao versions have security advisories, Composer would refuse to install them.
+usage() { sed -n '2,6p' "$0"; exit 2; }
 # As root Composer turns off plugins, but Contao needs its manager plugin.
-export XDEBUG_MODE=off COMPOSER_NO_SECURITY_BLOCKING=1 COMPOSER_ALLOW_SUPERUSER=1
+export XDEBUG_MODE=off COMPOSER_ALLOW_SUPERUSER=1
 php=${PHP:-php}
 # After a crash the pid file stays and its number may belong to another process by now
 running() { [ -s "$1/pid" ] && ps -ww -p "$(cat "$1/pid")" -o command= | grep -qF -- "--datadir=$1/data"; }
 
+if [ "${1:-} ${2:-}" = "up --legacy-compatibility" ]; then
+  export COMPOSER_NO_SECURITY_BLOCKING=1
+  shift 2; set -- up "$@"
+fi
 case "${1:-}" in
 down)
   [ $# -eq 2 ] || usage
-  dbdir=$(cat "$2/db.dir" 2>/dev/null)
+  dbdir=$(cat "$2/db.dir" 2>/dev/null) && [ -d "$dbdir" ] || { echo "no database for $2"; exit; }
+  [ "$(cat "$dbdir/owner" 2>/dev/null)" = "$(cd "$2" && pwd -P)" ] || { echo "$dbdir does not belong to $2, delete it yourself"; exit 1; }
   if running "$dbdir"; then
     kill "$(cat "$dbdir/pid")"
     for _ in $(seq 1 100); do running "$dbdir" || break; sleep 0.2; done
@@ -38,6 +43,8 @@ composer=$(command -v composer); name=$(jq -r .name "$bundle/composer.json")
 # paths are limited to about 100 characters.
 [ -d "$(cat "$work/db.dir" 2>/dev/null)" ] || mktemp -d "${TMPDIR:-/tmp}/contao-db.XXXXXX" >"$work/db.dir"
 dbdir=$(cat "$work/db.dir")
+# down only deletes what belongs to this working directory
+echo "$work" >"$dbdir/owner"
 sock="$dbdir/s"
 if ! running "$dbdir"; then
   # MariaDB deletes the temporary tables of other servers when it starts, so it needs its own tmpdir.
@@ -67,7 +74,10 @@ app() { # version
   { "$php" "$composer" update --no-interaction --no-progress --no-scripts \
       && "$php" vendor/bin/contao-setup --no-interaction \
       && "$php" vendor/bin/contao-console contao:migrate --no-interaction --no-backup; } >"$log" 2>&1 \
-    && echo "[$1] OK $dir" || { echo "[$1] FAILED, see $log"; return 1; }
+    || { echo "[$1] FAILED, see $log"; grep -qi 'security advisor' "$log" && echo "[$1] --legacy-compatibility installs packages with known vulnerabilities"; return 1; }
+  echo "[$1] OK $dir"
+  "$php" "$composer" audit --no-interaction --abandoned=ignore >"$work/audit-app-$1.log" 2>&1
+  case $? in 1|3) echo "[$1] WARNING known vulnerabilities in the installed packages, see $work/audit-app-$1.log" ;; esac
 }
 
 pids=(); for v in "$@"; do ( app "$v" ) & pids+=($!); done

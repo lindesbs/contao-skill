@@ -1,0 +1,24 @@
+# Profile legacy. Add tests/ to the paths if the bundle has tests.
+includes:
+    - vendor/phpstan/phpstan-symfony/extension.neon
+    - vendor/phpstan/phpstan-symfony/rules.neon
+
+parameters:
+    level: 6
+    paths:
+        - src
+
+    # Same settings as contao/contao: these classes have magic properties
+    universalObjectCratesClasses:
+        - Contao\BackendUser
+        - Contao\Database\Result
+        - Contao\DataContainer
+        - Contao\Model
+        - Contao\Template
+
+    ignoreErrors:
+        -
+            identifier: missingType.iterableValue
+            reportUnmatched: false
+
+    treatPhpDocTypesAsCertain: false

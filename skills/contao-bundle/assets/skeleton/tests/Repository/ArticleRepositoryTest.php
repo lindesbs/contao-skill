@@ -6,9 +6,11 @@ namespace Acme\ExampleBundle\Tests\Repository;
 
 use Acme\ExampleBundle\Repository\ArticleRepository;
 use Doctrine\DBAL\DriverManager;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
 
+#[Group('integration')]
 #[RequiresPhpExtension('pdo_sqlite')]
 class ArticleRepositoryTest extends TestCase
 {

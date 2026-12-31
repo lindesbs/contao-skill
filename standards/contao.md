@@ -17,7 +17,7 @@
 
 - **Why:** The registration stands next to the code, and the class can have dependencies.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews
 - **Exceptions:** `#[AsInsertTag]` does not exist in 4.13.
 - **Check:** review
 
@@ -27,7 +27,7 @@
 
 - **Why:** Other extensions change them too.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews
 - **Check:** search
 
 ## CTO-004
@@ -36,7 +36,7 @@
 
 - **Why:** Classes based on `Module` and `ContentElement` are the old way and have no constructor injection.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews
 - **Check:** search
 
 ## CTO-005
@@ -45,7 +45,7 @@
 
 - **Why:** Without the file, templates in subfolders are not found in 5.7 and 6.0.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews
 - **Exceptions:** `src/Resources/contao/templates` in a bundle that is laid out this way.
 - **Check:** bin/console debug:contao-twig
 
@@ -55,7 +55,7 @@
 
 - **Why:** They may change in any release.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews
 - **Check:** review
 
 ## CTO-007
@@ -64,7 +64,7 @@
 
 - **Why:** `shouldRun()` is also called when the table does not exist yet, and a migration that always wants to run blocks the installation.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews
 - **Check:** Run `contao:migrate` twice, on an empty and on a filled database
 
 ## CTO-008
@@ -73,7 +73,7 @@
 
 - **Why:** The bundle also has to work without the Managed Edition.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews
 - **Check:** review
 
 ## CTO-009
@@ -82,7 +82,7 @@
 
 - **Why:** Otherwise a visitor waits for them.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews
 - **Check:** review
 
 ## CTO-010
@@ -91,7 +91,7 @@
 
 - **Why:** Contao falls back to English when a language is missing.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles
+- **Applies to:** new bundles, development in existing bundles, reviews
 - **Check:** review
 
 ## CTO-011
@@ -104,3 +104,14 @@
 - **Exceptions:** Bundles that change no stored data.
 - **Check:** Compare the values before and after, restore the backup
 - **Details:** [data-migration.md](../skills/contao-upgrade/references/data-migration.md)
+
+## CTO-012
+
+**Superglobals, `$GLOBALS['objPage']`, `exit` and the other old ways in the table "Coding style" of the no-gos are not used.**
+
+- **Why:** They bypass Symfony, and much of it goes in Contao 7.
+- **Level:** must
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews
+- **Exceptions:** Old code that works in every supported version is only reported.
+- **Check:** search
+- **Details:** [no-gos.md](../skills/contao-upgrade/references/no-gos.md)

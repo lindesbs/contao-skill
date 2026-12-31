@@ -1,0 +1,19 @@
+# Profile strict. Add tests/ to the paths if the bundle has tests.
+includes:
+    - vendor/phpstan/phpstan-symfony/extension.neon
+    - vendor/phpstan/phpstan-symfony/rules.neon
+
+parameters:
+    level: 10
+    paths:
+        - src
+
+    # Same settings as contao/contao: these classes have magic properties
+    universalObjectCratesClasses:
+        - Contao\BackendUser
+        - Contao\Database\Result
+        - Contao\DataContainer
+        - Contao\Model
+        - Contao\Template
+
+    treatPhpDocTypesAsCertain: false

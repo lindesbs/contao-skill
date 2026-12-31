@@ -8,7 +8,7 @@
 
 - **Why:** The class shows what it needs and can be tested.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews
 - **Exceptions:** Classes that Contao creates itself (old modules and elements, widgets, models). They fetch one public service.
 - **Check:** search
 - **Details:** [architecture.md](../skills/contao-upgrade/references/architecture.md)
@@ -19,7 +19,7 @@
 
 - **Why:** Symfony advises it for reusable bundles and the core does it.
 - **Level:** must
-- **Applies to:** new bundles
+- **Applies to:** new bundles, reviews
 - **Check:** review
 - **Details:** [architecture.md](../skills/contao-upgrade/references/architecture.md)
 
@@ -29,7 +29,7 @@
 
 - **Why:** Registered twice, its hooks run twice.
 - **Level:** must
-- **Applies to:** development in existing bundles, migrations
+- **Applies to:** development in existing bundles, migrations, reviews
 - **Check:** review
 - **Details:** [architecture.md](../skills/contao-upgrade/references/architecture.md)
 
@@ -39,7 +39,7 @@
 
 - **Why:** A public service is an interface that others rely on.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews
 - **Exceptions:** Services that a legacy class has to fetch, and those meant for other bundles.
 - **Check:** review
 
@@ -49,7 +49,7 @@
 
 - **Why:** Configuration and services load without a separate extension class, and the bundle's root is the directory above `src/`.
 - **Level:** must
-- **Applies to:** new bundles
+- **Applies to:** new bundles, reviews
 - **Check:** review
 
 ## SF-006
@@ -58,7 +58,7 @@
 
 - **Why:** A typing error in the configuration is reported when the container is built, not when a visitor comes by.
 - **Level:** must
-- **Applies to:** new bundles
+- **Applies to:** new bundles, reviews
 - **Exceptions:** Bundles without settings. Do not invent any.
 - **Check:** review
 
@@ -68,5 +68,5 @@
 
 - **Why:** Contao handles messages in long-running workers, where the state survives into the next message.
 - **Level:** should
-- **Applies to:** new bundles, development in existing bundles, migrations
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews
 - **Check:** review

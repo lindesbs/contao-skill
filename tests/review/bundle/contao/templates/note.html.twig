@@ -1,0 +1,12 @@
+{# {{ text|raw }} in a comment is fine #}
+{{ text|raw }}
+{{ text|sanitize_html('contao')|raw }}
+<img src="a.png">
+<img src="b.png" alt="">
+<img{{ attrs(image) }}>
+<input type="text" name="q" placeholder="Search">
+<label>Name <input type="text" name="name"></label>
+<input type="email" id="mail" name="mail">
+<div class="{{ a > b ? 'x' : 'y' }}" onclick="open()">More</div>
+<button type="button" data-action="click->acme#open">More</button>
+<script>xhr.onload = () => {};</script>

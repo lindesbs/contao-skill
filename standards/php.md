@@ -8,7 +8,7 @@
 
 - **Why:** A wrong type fails where it is passed, not three calls later.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews
 - **Check:** ecs
 
 ## PHP-002
@@ -17,7 +17,7 @@
 
 - **Why:** Composer skips a class in the wrong place, and the error only shows when it is used.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews
 - **Check:** composer dump-autoload --optimize --strict-psr
 
 ## PHP-003
@@ -26,7 +26,7 @@
 
 - **Why:** PHPStan and the reader know what arrives. Documentation can lie, a type cannot.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews
 - **Exceptions:** Methods that override an untyped method of the core.
 - **Check:** phpstan
 
@@ -36,7 +36,7 @@
 
 - **Why:** Nobody can swap them later, and there is no assignment to forget.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews
 - **Check:** rector for `readonly`, otherwise review
 
 ## PHP-005
@@ -45,7 +45,7 @@
 
 - **Why:** Bundles read like the core, and diffs show content instead of formatting.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews
 - **Exceptions:** Legacy code in `contao/` and `src/Resources/contao/`. The core does not apply the rule set there either.
 - **Check:** ecs
 
@@ -55,7 +55,7 @@
 
 - **Why:** The check then says nothing any more.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews
 - **Exceptions:** `missingType.iterableValue`, which the core ignores as well, in the profiles legacy and standard.
 - **Check:** review
 
@@ -65,5 +65,14 @@
 
 - **Why:** Whoever reads the log finds the cause without opening the code.
 - **Level:** should
-- **Applies to:** new bundles, development in existing bundles, migrations
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews
 - **Check:** review
+
+## PHP-008
+
+**No debug output is left, such as `dump()` or `var_dump()`.**
+
+- **Why:** Visitors see it, and it can contain data that is not meant for them.
+- **Level:** must
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews
+- **Check:** search

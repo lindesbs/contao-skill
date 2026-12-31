@@ -38,7 +38,8 @@ php skills/contao-bundle/scripts/create.php acme/branches-bundle ./branches-bund
 | `integration` | HTTP client with DTO and error handling, command |
 | `complex` | All of the above, plus an import from the client into the table |
 
-Every bundle has the Contao Manager plugin, unit tests, ECS, Rector, PHPStan level 10, a GitHub workflow for both versions
+Every bundle has the Contao Manager plugin, unit tests, ECS, Rector, PHPStan level 10, Deptrac, the same Composer scripts
+(`composer qa` runs all checks), a GitHub workflow for both versions
 of Contao, README, changelog and notes for contributors. Our own CI creates each profile, installs it in Contao 5.7 and 6.0
 and uses it there.
 
@@ -60,6 +61,42 @@ translations.
 The agent keeps to the style of your bundle and does not touch old code that has nothing to do with the feature. It only
 reports what it noticed there. The examples are not just text: our CI puts them together to one bundle, runs all tools on
 it and uses it in Contao 5.7 and 6.0.
+
+### contao-review
+
+Reviews a bundle and writes a prioritised report. It changes nothing. Ask your agent for something like:
+
+- "Analyse this Contao bundle against best practices and list all problems by priority"
+- "Is this extension secure? We want to use it for a customer"
+- "What would you improve in our bundle?"
+
+It covers architecture, security, code quality, performance, compatibility, maintainability, accessibility and packaging. Every
+finding has a severity, a file with line, a reason and a suggestion. Errors, recommendations and candidates that nobody
+checked yet are kept apart. The report comes as Markdown and JSON. You can also run the search without an agent, it only
+reads files:
+
+```bash
+php skills/contao-review/scripts/review.php ./my-bundle > findings.json
+php skills/contao-review/scripts/review.php --markdown findings.json > report.md
+```
+
+The search finds what has a pattern. It cannot tell whether a permission is missing; that is what the agent reads the code for.
+
+### contao-test
+
+Sets up the checks, writes tests, and runs them in many versions. Ask your agent for something like:
+
+- "Does our bundle work with Contao 6.0 and PHP 8.5?"
+- "Write tests for the price calculation"
+- "Are the lowest versions in our composer.json true?"
+
+It has configurations for PHPUnit, Deptrac and PHPStan in the profiles legacy, standard and strict. Without an agent:
+
+```bash
+skills/contao-test/scripts/matrix.sh --php=8.3,8.5 --lowest ./my-bundle /tmp/matrix 5.7
+```
+
+`matrix.sh` writes `results.json` with every check, the reason if it was skipped, and the exact versions, plus JUnit reports.
 
 ### contao-upgrade
 
@@ -92,7 +129,7 @@ What it brings along:
 | [no-gos.md](skills/contao-upgrade/references/no-gos.md) | What does not belong in a bundle: security, architecture, compatibility, coding style, plus search commands |
 | [templates.md](skills/contao-upgrade/references/templates.md), [testing.md](skills/contao-upgrade/references/testing.md), [data-migration.md](skills/contao-upgrade/references/data-migration.md) | Details the agent only reads when the bundle needs them, including the way back after a failed migration |
 | [assets/](skills/contao-upgrade/assets) | Config templates for ECS, PHPStan, Rector, Twig-CS-Fixer and EditorConfig |
-| [matrix.sh](skills/contao-upgrade/scripts/matrix.sh) | Installs a bundle against several Contao versions and runs the tools and the bundle's tests |
+| [matrix.sh](skills/contao-upgrade/scripts/matrix.sh) | Installs a bundle against several versions of Contao, PHP, Symfony and other packages, runs the tools and the bundle's tests, and lists known vulnerabilities |
 | [test-app.sh](skills/contao-upgrade/scripts/test-app.sh) | Sets up real Contao installations with a throwaway MariaDB |
 | [surface.php](skills/contao-upgrade/scripts/surface.php) | Lists what others may rely on in a bundle (tables, fields, types, templates, services, methods, …) and compares two states |
 | [smoke.php](skills/contao-upgrade/scripts/smoke.php) | Checks that everything a bundle offers arrives in Contao, and renders its elements and modules |
@@ -108,7 +145,8 @@ a project starts. You can run `matrix.sh` inside ddev's web container. `test-app
 of it, because that container has no MariaDB server.
 
 **What the scripts do:** they install Composer packages and run them inside a working directory you
-choose. `test-app.sh` starts a MariaDB server that keeps its data in the temp directory, only listens
+choose. Composer refuses packages with known vulnerabilities; only with `--legacy-compatibility` the scripts install them,
+for tests with old versions of Contao. `test-app.sh` starts a MariaDB server that keeps its data in the temp directory, only listens
 on a local socket and runs until you call `test-app.sh down`, which also deletes its data. Your bundle is
 not modified.
 
@@ -120,7 +158,7 @@ are welcome as issues or pull requests.
 ## Changing the rules
 
 The rules live in [rules/](rules) and the quality profiles in [profiles/](profiles). The readable
-[standards/](standards) and the `references/standards.md` in the skill are generated from them, because skills are
+[standards/](standards), the `references/standards.md` in each skill and the PHPStan profiles are generated from them, because skills are
 installed one by one and each needs its own copy. After a change run the following command (it needs Python with
 PyYAML). CI fails if you forget it.
 

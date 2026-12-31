@@ -4,3 +4,5 @@ phpstan_level: 10
 phpstan_ignore_iterable_value: false
 phpstan_baseline: None
 phpunit: Required
+architecture: Yes
+mutation_tests: "Recommended for calculations"

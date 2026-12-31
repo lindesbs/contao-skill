@@ -106,15 +106,17 @@ If the bundle has tables, fields or migrations of its own, read
   }
 },
 "scripts": {
-  "ecs:check": "ecs check",
-  "ecs:fix": "ecs check --fix",
-  "phpstan": "phpstan analyse --memory-limit=1G",
+  "analyse": "phpstan analyse --memory-limit=1G",
+  "lint": ["@composer validate --strict", "ecs check", "twig-cs-fixer lint"],
+  "qa": ["@lint", "@rector:check", "@analyse", "@test", "@composer audit"],
+  "qa:fix": ["@rector:fix", "ecs check --fix", "twig-cs-fixer lint --fix"],
   "rector:check": "rector process --dry-run",
   "rector:fix": "rector process",
-  "twig:check": "twig-cs-fixer lint",
-  "twig:fix": "twig-cs-fixer lint --fix"
+  "test": "phpunit"
 }
 ```
+
+- Leave out the tools the bundle does not have, and keep the names of scripts that already exist.
 
 - Remove `classmap` entries for directories that no longer contain PHP code.
 - Add `/vendor/` and `/composer.lock` to `.gitignore`.
@@ -127,8 +129,8 @@ Add custom rules only if the user asks for them.
 
 `assets/phpstan.dist.neon` is the profile **legacy**, the default for an upgrade: level 6 with the same exception
 as the core. Use another profile from [references/standards.md](references/standards.md) only if the user asks
-for it, or if the bundle already has a higher level. For **standard** set `level: 8`, for **strict** set
-`level: 10` and delete the `ignoreErrors` block. Never lower the level a bundle has.
+for it, or if the bundle already has a higher level. For **standard** set `level: 8`, for **strict**
+`level: 10`, and delete the `ignoreErrors` block for both. Never lower the level a bundle has.
 
 If the bundle has Twig templates, copy `assets/twig-cs-fixer.php` as `.twig-cs-fixer.php` and adjust the
 template path. It holds the core's rules, including names in snake_case. Do not rename a published
@@ -183,9 +185,14 @@ scripts/test-app.sh down <workdir>
 ```
 
 `matrix.sh` installs the bundle per version and runs ECS, Rector and PHPStan, plus Twig-CS-Fixer and
-PHPUnit if the bundle has a config file for them. `test-app.sh` sets up
+PHPUnit if the bundle has a config file for them. `results.json` has every result with the exact versions, also the checks that
+were skipped. `--lowest`, `--php=8.3,8.5` and `--symfony=7.4,8.2` test more combinations. `test-app.sh` sets up
 a real Contao per version with its own throwaway MariaDB. If a target needs a different PHP than the
 one in the path, prefix the command, e.g. `PHP=/opt/homebrew/opt/php@8.4/bin/php`.
+
+Composer refuses packages with known vulnerabilities. For an old version of Contao that has none without, both scripts take
+`--legacy-compatibility` as their first argument. Never use it for a target version: there the refusal is a finding. The scripts list the
+vulnerabilities in both cases, they belong in the report.
 
 Then use the bundle's features inside the booted Contao. Write a file that uses all of them and run it in every
 version. It also reports the deprecations the bundle causes in Contao, Symfony and Doctrine:

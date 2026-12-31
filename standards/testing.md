@@ -18,7 +18,7 @@
 
 - **Why:** A method that exists in one version may be gone in the next.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews
 - **Check:** scripts/matrix.sh
 
 ## TEST-003
@@ -46,7 +46,7 @@
 
 - **Why:** That is where the errors are. Getters and wiring need no test.
 - **Level:** must
-- **Applies to:** new bundles
+- **Applies to:** new bundles, reviews
 - **Check:** phpunit
 
 ## TEST-006
@@ -64,5 +64,5 @@
 
 - **Why:** Most differences between 5.7 and 6.0 only show there.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews
 - **Check:** review
