@@ -27,6 +27,7 @@ jobs:
       - run: tests/surface/run.sh
       - run: tests/matrix/run.sh
       - run: tests/review/run.sh
+      - run: tests/release/run.sh
       # The pid file of a crashed database may hold the number of another process by now
       - name: test-app.sh down leaves other processes alone
         run: |
@@ -50,11 +51,18 @@ jobs:
           repository: lindesbs/MemberQRCode
           ref: v1.0.0
           path: bundle
+          fetch-depth: 0
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
           coverage: none
       - run: sudo apt-get update -q && sudo apt-get install -y -q mariadb-server
+      # What would release.php have said before version 1.0.0, which came from Contao 4.9 to 5.7?
+      - run: |
+          git -C bundle tag -d v1.0.0
+          php skills/contao-release/scripts/release.php bundle | tee "$RUNNER_TEMP/release.md" || true
+          grep -F 'Last release: v0.1.1' "$RUNNER_TEMP/release.md"
+          grep -F 'at least **0.2.0** (major)' "$RUNNER_TEMP/release.md"
       # The bundle has no tests and no Twig config. Add both and use our templates, so that they are checked too.
       - working-directory: bundle
         run: |
@@ -145,6 +153,10 @@ jobs:
           composer validate --strict --working-dir=bundle
           if grep -rnE '@(if|endif)|%(author|year|description|license)%' bundle; then exit 1; fi
           if [ ${{ matrix.profile }} != complex ] && grep -rniE 'acme|example.?bundle' bundle; then exit 1; fi
+          sed -i "s/^## \[Unreleased\]/## [1.0.0] - $(date +%F)/" bundle/CHANGELOG.md
+          git -C bundle init -q
+          git -C bundle add -A
+          git -C bundle -c user.name=CI -c user.email=ci@example.com commit -qm 'First version'
       - run: skills/contao-bundle/scripts/matrix.sh bundle "$RUNNER_TEMP/matrix"
       - name: No test was skipped
         run: |
@@ -178,10 +190,15 @@ jobs:
             mkdir -p "$RUNNER_TEMP/app/app-$v/config"
             cp tests/bundle/config.yaml "$RUNNER_TEMP/app/app-$v/config/"
           done
-      - run: skills/contao-bundle/scripts/test-app.sh up bundle "$RUNNER_TEMP/app"
+      # From here on the package as Composer delivers it, without the files marked with export-ignore
+      - run: |
+          php skills/contao-release/scripts/release.php bundle 1.0.0 --results="$RUNNER_TEMP/matrix/results.json"
+          mkdir package
+          git -C bundle archive HEAD | tar -x -C package
+          skills/contao-bundle/scripts/test-app.sh up package "$RUNNER_TEMP/app"
       - run: |
           for v in 5.7 6.0; do
-            php skills/contao-bundle/scripts/probe.php "$RUNNER_TEMP/app/app-$v" bundle skills/contao-bundle/scripts/smoke.php
+            php skills/contao-bundle/scripts/probe.php "$RUNNER_TEMP/app/app-$v" package skills/contao-bundle/scripts/smoke.php
           done
         # minimal only has a Twig filter, there is nothing to find
         if: matrix.profile != 'minimal'
@@ -194,7 +211,7 @@ jobs:
             php "$app/vendor/bin/contao-console" acme-example:feed | grep -F 'https://example.com/2'
             php "$app/vendor/bin/contao-console" acme-example:import | grep -F '2 new items.'
             php "$app/vendor/bin/contao-console" acme-example:import | grep -F '0 new items.'
-            php skills/contao-bundle/scripts/probe.php "$app" bundle tests/bundle/checks.php
+            php skills/contao-bundle/scripts/probe.php "$app" package tests/bundle/checks.php
           done
       - if: failure()
         run: tail -n 40 "$RUNNER_TEMP"/{matrix,lowest,symfony,dbal}/*.log "$RUNNER_TEMP"/app/*.log /tmp/contao-db.*/*.log

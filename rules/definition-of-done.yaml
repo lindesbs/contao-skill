@@ -23,11 +23,11 @@ rules:
     title: The report says what changes for users, what was checked with which exact versions, and what was not.
     why: The user decides on the release from it.
     level: must
-    applies_to: [new-bundle, development, migration]
+    applies_to: [new-bundle, development, migration, release]
     check: review
   - id: DOD-005
     title: Nothing was committed, pushed, tagged or published unless the user asked for it.
     why: With Packagist connected, a tag is public within minutes.
     level: must
-    applies_to: [new-bundle, development, migration]
+    applies_to: [new-bundle, development, migration, release]
     check: review

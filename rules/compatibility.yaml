@@ -10,7 +10,7 @@ rules:
     title: What others may use stays until the next major version and reports itself with `trigger_deprecation()` or `deprecated:`.
     why: An update must not break a website without warning.
     level: must
-    applies_to: [development, migration, review]
+    applies_to: [development, migration, review, release]
     check: review
     see: architecture.md
   - id: COMP-003
@@ -36,13 +36,13 @@ rules:
     title: "`require` lists every package whose classes `src/` uses, and only versions that were tested."
     why: What the core brings along today may be gone tomorrow.
     level: must
-    applies_to: [new-bundle, development, migration, review]
+    applies_to: [new-bundle, development, migration, review, release]
     check: review
   - id: COMP-007
     title: A higher minimum version of Contao or PHP comes with a new major version, or a new minor version for `0.x`.
     why: Existing installations are not pulled along by accident.
     level: must
-    applies_to: [development, migration]
+    applies_to: [development, migration, release]
     check: review
   - id: COMP-008
     title: No unsolicited refactoring. Old code that works in every target version is reported, not rebuilt.

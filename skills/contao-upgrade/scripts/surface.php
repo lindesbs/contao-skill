@@ -7,8 +7,9 @@
  *        php surface.php <old> <new>         prints what is gone (-) and new (+), exit code 1 if something is gone
  *
  * It runs the DCA files and config.php of the bundle with stand-ins for all classes, and only reads everything else. So
- * do not use it on code you do not trust. It does not see: insert tags of a replaceInsertTags hook, variables of
- * templates, settings of the bundle, and palettes changed with the PaletteManipulator. Check those by hand.
+ * do not use it on code you do not trust. It does not see: insert tags of a replaceInsertTags hook, template variables with
+ * a computed name or passed as an array, and palettes changed with the PaletteManipulator. Check those by hand.
+ * Settings and template variables are listed by name, without the place where they belong.
  */
 
 declare(strict_types=1);
@@ -250,6 +251,19 @@ function attributes(string $code): array
         }
 
         $lines[] = ATTRIBUTES[$m[1]].' '.('' !== $name ? $name : $derived);
+    }
+
+    // Settings in configure() or a Configuration class
+    preg_match_all('/->(?:array|boolean|enum|float|integer|scalar|string|variable)Node\(\s*[\'"](\w+)/', $code, $settings);
+    // $template->set('name', …), $template->name = …, and the same with $this->Template
+    preg_match_all('/\$(?:this->)?template->(?:set\(\s*[\'"](\w+)|(\w+)\s*=(?![=>]))/i', $code, $variables);
+
+    foreach ($settings[1] as $setting) {
+        $lines[] = "setting $setting";
+    }
+
+    foreach (array_filter([...$variables[1], ...$variables[2]]) as $variable) {
+        $lines[] = "template variable $variable";
     }
 
     preg_match_all('/#\[Route\((?:[^\]]*?)\bname:\s*[\'"](.+?)[\'"]/', $code, $routes);

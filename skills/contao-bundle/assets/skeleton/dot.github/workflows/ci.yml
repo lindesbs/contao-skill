@@ -3,6 +3,8 @@ name: CI
 on:
   push:
   pull_request:
+  # A release workflow can run the same checks
+  workflow_call:
 
 permissions:
   contents: read

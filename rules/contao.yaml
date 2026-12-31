@@ -48,7 +48,7 @@ rules:
     title: The package type is `contao-bundle`. It requires `contao/core-bundle`, not `contao/manager-bundle`.
     why: The bundle also has to work without the Managed Edition.
     level: must
-    applies_to: [new-bundle, development, migration, review]
+    applies_to: [new-bundle, development, migration, review, release]
     check: review
   - id: CTO-009
     title: Long-running cron jobs only run on the command line.
@@ -66,7 +66,7 @@ rules:
     title: Changes to stored data are tried on a copy with real data, including the way back. The report says how to go back.
     why: Contao migrations only go forward. Without a backup, a wrong conversion is final.
     level: must
-    applies_to: [development, migration]
+    applies_to: [development, migration, release]
     exceptions: Bundles that change no stored data.
     check: Compare the values before and after, restore the backup
     see: data-migration.md

@@ -8,7 +8,7 @@
 
 - **Why:** It is the page people see on Packagist and GitHub.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations, reviews
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews, releases
 - **Check:** review
 
 ## DOC-002
@@ -17,7 +17,7 @@
 
 - **Why:** They are its public surface.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, reviews
+- **Applies to:** new bundles, development in existing bundles, reviews, releases
 - **Check:** review
 
 ## DOC-003
@@ -26,7 +26,7 @@
 
 - **Why:** They do not read the diff.
 - **Level:** must
-- **Applies to:** development in existing bundles, migrations, reviews
+- **Applies to:** development in existing bundles, migrations, reviews, releases
 - **Check:** review
 
 ## DOC-004
@@ -44,5 +44,5 @@
 
 - **Why:** Without a licence nobody may use the bundle.
 - **Level:** must
-- **Applies to:** new bundles, reviews
+- **Applies to:** new bundles, reviews, releases
 - **Check:** composer validate --strict

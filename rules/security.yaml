@@ -53,13 +53,13 @@ rules:
     title: No passwords, tokens or keys in the repository, in log messages or in test data.
     why: A published secret stays published.
     level: must
-    applies_to: [new-bundle, development, migration, review]
+    applies_to: [new-bundle, development, migration, review, release]
     check: review
   - id: SEC-009
     title: Known vulnerabilities in the installed packages are named in the report.
     why: They concern every website with the bundle, even if the fix is up to somebody else.
     level: must
-    applies_to: [new-bundle, development, migration, review]
+    applies_to: [new-bundle, development, migration, review, release]
     check: composer audit
   - id: SEC-010
     title: Commands run through `Symfony\Component\Process\Process` with a list of arguments. No PHP code is built from strings.

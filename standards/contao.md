@@ -73,7 +73,7 @@
 
 - **Why:** The bundle also has to work without the Managed Edition.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations, reviews
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews, releases
 - **Check:** review
 
 ## CTO-009
@@ -100,7 +100,7 @@
 
 - **Why:** Contao migrations only go forward. Without a backup, a wrong conversion is final.
 - **Level:** must
-- **Applies to:** development in existing bundles, migrations
+- **Applies to:** development in existing bundles, migrations, releases
 - **Exceptions:** Bundles that change no stored data.
 - **Check:** Compare the values before and after, restore the backup
 - **Details:** [data-migration.md](../skills/contao-upgrade/references/data-migration.md)

@@ -4,19 +4,19 @@ rules:
     title: The README names purpose, requirements, installation and usage with an example.
     why: It is the page people see on Packagist and GitHub.
     level: must
-    applies_to: [new-bundle, development, migration, review]
+    applies_to: [new-bundle, development, migration, review, release]
     check: review
   - id: DOC-002
     title: Settings, insert tags, template variables, events and hooks of the bundle are documented.
     why: They are its public surface.
     level: must
-    applies_to: [new-bundle, development, review]
+    applies_to: [new-bundle, development, review, release]
     check: review
   - id: DOC-003
     title: Whatever users have to do after an update is written down with an example, e.g. how to convert their own templates.
     why: They do not read the diff.
     level: must
-    applies_to: [development, migration, review]
+    applies_to: [development, migration, review, release]
     check: review
   - id: DOC-004
     title: PHPDoc and comments only say what the code does not show.
@@ -28,5 +28,5 @@ rules:
     title: "`composer.json` has a description and a licence, and the repository a `LICENSE` file."
     why: Without a licence nobody may use the bundle.
     level: must
-    applies_to: [new-bundle, review]
+    applies_to: [new-bundle, review, release]
     check: composer validate --strict

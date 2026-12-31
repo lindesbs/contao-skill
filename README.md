@@ -62,6 +62,24 @@ The agent keeps to the style of your bundle and does not touch old code that has
 reports what it noticed there. The examples are not just text: our CI puts them together to one bundle, runs all tools on
 it and uses it in Contao 5.7 and 6.0.
 
+### contao-release
+
+Prepares a release. It tags and publishes only when you say so. Ask your agent for something like:
+
+- "Which version number does this need?"
+- "Prepare the release and write the changelog"
+- "Set up a workflow that publishes our bundle"
+
+It compares the public surface with the last tag: tables, elements, insert tags, services, settings, template variables, methods and
+the supported versions. From this follows the lowest version number that is honest, and which upgrade notes are missing. It also
+checks what Composer will really deliver, since files that Git ignores exist only on your computer. Without an agent:
+
+```bash
+php skills/contao-release/scripts/release.php ./my-bundle
+```
+
+[release.yml](skills/contao-release/assets/release.yml) is a workflow for GitHub that creates the tag only after all checks are green.
+
 ### contao-review
 
 Reviews a bundle and writes a prioritised report. It changes nothing. Ask your agent for something like:
@@ -123,6 +141,7 @@ What it brings along:
 |---|---|
 | [SKILL.md](skills/contao-upgrade/SKILL.md) | Workflow from taking stock to the release |
 | [breaking-changes.md](skills/contao-upgrade/references/breaking-changes.md) | What is gone from 4.13 to 5.7 to 6.0, checked against the core source, plus commands for other versions |
+| [versioning.md](skills/contao-upgrade/references/versioning.md) | Which change needs which version number |
 | [architecture.md](skills/contao-upgrade/references/architecture.md) | Mandatory rules for services, repositories and DTOs, with examples checked in 5.7 and 6.0 |
 | [standards.md](skills/contao-upgrade/references/standards.md) | All rules for migrations with ID, reason, exceptions and check, plus the quality profiles legacy, standard and strict |
 | [version-traps.md](skills/contao-upgrade/references/version-traps.md) | What works in 5.7 and breaks in 6.0, or the other way round |
