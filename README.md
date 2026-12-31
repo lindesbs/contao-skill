@@ -42,6 +42,25 @@ Every bundle has the Contao Manager plugin, unit tests, ECS, Rector, PHPStan lev
 of Contao, README, changelog and notes for contributors. Our own CI creates each profile, installs it in Contao 5.7 and 6.0
 and uses it there.
 
+### contao-develop
+
+Adds features to a bundle that already exists. Your agent uses it on its own when you ask for something like:
+
+- "Add a phone number to the branches and show it in the list"
+- "Editors should only be able to edit branches in their own city"
+- "Import this CSV file every hour"
+
+For each kind of component there is a [guide](skills/contao-develop/references/components) with a minimal and a complete
+example, typical mistakes, security, tests, differences between the versions and links to the official documentation:
+
+content elements, front end modules, back end modules, DCA, callbacks, hooks and events, insert tags, Twig, services with
+repositories, DTOs and models, migrations, commands, cron jobs, Messenger, API controllers, permissions, Stimulus and
+translations.
+
+The agent keeps to the style of your bundle and does not touch old code that has nothing to do with the feature. It only
+reports what it noticed there. The examples are not just text: our CI puts them together to one bundle, runs all tools on
+it and uses it in Contao 5.7 and 6.0.
+
 ### contao-upgrade
 
 Upgrades Contao bundles from 4.x to 5.x and 6.0 and sets up ECS, PHPStan and Rector with the
