@@ -1,0 +1,63 @@
+title: Security
+rules:
+  - id: SEC-001
+    title: Values reach SQL only as parameters.
+    why: SQL injection.
+    level: must
+    applies_to: [new-bundle, development, migration]
+    check: search
+    see: no-gos.md
+  - id: SEC-002
+    title: Nothing an editor or visitor can enter is output without escaping. `|raw` only after `|sanitize_html('contao')`.
+    why: XSS, at the latest in 6.0, where the database holds raw input.
+    level: must
+    applies_to: [new-bundle, development, migration]
+    check: search
+    see: no-gos.md
+  - id: SEC-003
+    title: Insert tags are not replaced in visitor input.
+    why: The visitor could run any insert tag.
+    level: must
+    applies_to: [new-bundle, development, migration]
+    check: review
+    see: no-gos.md
+  - id: SEC-004
+    title: Serialized database values are read with `StringUtil::deserialize()`, never with `unserialize()`.
+    why: Object injection.
+    level: must
+    applies_to: [new-bundle, development, migration]
+    check: search
+    see: no-gos.md
+  - id: SEC-005
+    title: Routes that change something check the request token or authenticate themselves.
+    why: Cross-site request forgery.
+    level: must
+    applies_to: [new-bundle, development, migration]
+    check: search
+    see: no-gos.md
+  - id: SEC-006
+    title: Permissions are checked on the server with `isGranted()` or a voter, not by hiding a button.
+    why: The URL still works.
+    level: must
+    applies_to: [new-bundle, development, migration]
+    check: review
+    see: no-gos.md
+  - id: SEC-007
+    title: Request values are stored the way the version stores its own data, encoded in 5.7 and raw in 6.0.
+    why: 5.7 prints database values unescaped in many places.
+    level: must
+    applies_to: [new-bundle, development, migration]
+    check: review
+    see: no-gos.md
+  - id: SEC-008
+    title: No passwords, tokens or keys in the repository, in log messages or in test data.
+    why: A published secret stays published.
+    level: must
+    applies_to: [new-bundle, development, migration]
+    check: review
+  - id: SEC-009
+    title: Known vulnerabilities in the installed packages are named in the report.
+    why: The test scripts install old versions on purpose and do not stop at advisories.
+    level: must
+    applies_to: [new-bundle, development, migration]
+    check: composer audit

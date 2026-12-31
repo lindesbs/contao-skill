@@ -1,0 +1,6 @@
+name: strict
+for: The default for new bundles.
+phpstan_level: 10
+phpstan_ignore_iterable_value: false
+phpstan_baseline: None
+phpunit: Required

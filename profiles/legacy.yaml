@@ -1,0 +1,6 @@
+name: legacy
+for: Upgrades and existing bundles. The default for migrations.
+phpstan_level: 6
+phpstan_ignore_iterable_value: true
+phpstan_baseline: Only for errors that existed before, never for new ones
+phpunit: Existing tests stay green
