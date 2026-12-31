@@ -1,0 +1,80 @@
+services:
+    _defaults:
+        autoconfigure: true
+    # @if text
+
+    acme_example.reading_time:
+        class: Acme\ExampleBundle\Service\ReadingTime
+        arguments:
+            - '%acme_example.words_per_minute%'
+    # @endif
+    # @if element
+
+    Acme\ExampleBundle\Controller\ContentElement\AcmeExampleTextController:
+        arguments:
+            - '@acme_example.reading_time'
+    # @endif
+    # @if module
+
+    acme_example.repository.article:
+        class: Acme\ExampleBundle\Repository\ArticleRepository
+        arguments:
+            - '@database_connection'
+
+    Acme\ExampleBundle\Controller\FrontendModule\AcmeExampleReadingTimeController:
+        arguments:
+            - '@acme_example.repository.article'
+            - '@acme_example.reading_time'
+            - '@contao.routing.page_finder'
+    # @endif
+    # @if table
+
+    acme_example.repository.item:
+        class: Acme\ExampleBundle\Repository\ItemRepository
+        arguments:
+            - '@database_connection'
+            # @if import
+            - '@contao.framework'
+            # @endif
+
+    acme_example.listener.data_container.item_alias:
+        class: Acme\ExampleBundle\EventListener\DataContainer\ItemAliasListener
+        arguments:
+            - '@acme_example.repository.item'
+            - '@contao.slug'
+            - '@translator'
+    # @endif
+    # @if api
+
+    Acme\ExampleBundle\Controller\Api\ReadingTimeController:
+        arguments:
+            - '@acme_example.reading_time'
+            - '%acme_example.api_token%'
+    # @endif
+    # @if client
+
+    acme_example.client.feed:
+        class: Acme\ExampleBundle\Client\FeedClient
+        arguments:
+            - '@http_client'
+            - '%acme_example.feed_url%'
+
+    acme_example.command.feed:
+        class: Acme\ExampleBundle\Command\FeedCommand
+        arguments:
+            - '@acme_example.client.feed'
+    # @endif
+    # @if import
+
+    acme_example.item_importer:
+        class: Acme\ExampleBundle\Service\ItemImporter
+        arguments:
+            - '@acme_example.client.feed'
+            - '@acme_example.repository.item'
+            - '@contao.slug'
+
+    acme_example.command.import:
+        class: Acme\ExampleBundle\Command\ImportCommand
+        arguments:
+            - '@acme_example.item_importer'
+    # @endif

@@ -13,6 +13,35 @@ npx skills add lindesbs/contao-skill
 
 ## Skills
 
+### contao-bundle
+
+Creates a new bundle for Contao 5.7 and 6.0 that passes all checks from the first commit on. Ask your agent for
+something like:
+
+- "Create a Contao bundle with a content element for team members"
+- "I need a Contao extension that imports events from another system"
+- "Start a bundle acme/branches-bundle with its own back end module"
+
+You can also use the generator without an agent:
+
+```bash
+php skills/contao-bundle/scripts/create.php acme/branches-bundle ./branches-bundle --profile=backend-module
+```
+
+| Profile | Contains |
+|---|---|
+| `minimal` | A service with a validated setting, used as a Twig filter |
+| `content-element` | Fragment controller, palette, Twig template |
+| `frontend-module` | The same as a front end module, with a repository |
+| `backend-module` | Own table with DCA, callback and repository |
+| `api` | Route with token, input checks and error codes |
+| `integration` | HTTP client with DTO and error handling, command |
+| `complex` | All of the above, plus an import from the client into the table |
+
+Every bundle has the Contao Manager plugin, unit tests, ECS, Rector, PHPStan level 10, a GitHub workflow for both versions
+of Contao, README, changelog and notes for contributors. Our own CI creates each profile, installs it in Contao 5.7 and 6.0
+and uses it there.
+
 ### contao-upgrade
 
 Upgrades Contao bundles from 4.x to 5.x and 6.0 and sets up ECS, PHPStan and Rector with the
@@ -47,6 +76,7 @@ What it brings along:
 | [matrix.sh](skills/contao-upgrade/scripts/matrix.sh) | Installs a bundle against several Contao versions and runs the tools and the bundle's tests |
 | [test-app.sh](skills/contao-upgrade/scripts/test-app.sh) | Sets up real Contao installations with a throwaway MariaDB |
 | [surface.php](skills/contao-upgrade/scripts/surface.php) | Lists what others may rely on in a bundle (tables, fields, types, templates, services, methods, …) and compares two states |
+| [smoke.php](skills/contao-upgrade/scripts/smoke.php) | Checks that everything a bundle offers arrives in Contao, and renders its elements and modules |
 | [probe.php](skills/contao-upgrade/scripts/probe.php) | Runs your checks inside a real Contao and reports the deprecations the bundle causes |
 
 **Requirements:** PHP, Composer, curl, jq and network access to Packagist. `matrix.sh` also needs

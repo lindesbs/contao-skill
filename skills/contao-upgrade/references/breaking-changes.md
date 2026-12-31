@@ -134,7 +134,7 @@ Checked in 5.7.20 and 6.0.10 (2026-12-29).
 | BBCode in comments | Plain text, existing comments are migrated |
 | New password through the "personal data" module | "Change password" module |
 | Service and routing configuration in XML (only with Symfony 8) | YAML or PHP |
-| HTML-encoded input in the database | Escape on output, see step 8 in SKILL.md |
+| HTML-encoded input in the database | Escape on output, see [encoding.md](encoding.md) |
 
 Deprecated in 6.0 but still there: the hooks `replaceInsertTags` and `getUserNavigation`,
 `FrontendTemplate`, the old `Content*` element classes, the Twig filter `insert_tag_raw` (new name

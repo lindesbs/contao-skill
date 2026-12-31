@@ -284,7 +284,8 @@ function services(string $file, string $code): array
             $lines[] = str_ends_with($id, '\\') ? "services loaded from $id" : "service $id";
         }
     } elseif (str_contains(basename($file), 'rout')) {
-        preg_match_all('/^([\w.]+):\s*$/m', $code, $routes);
+        // Entries with "resource" load other routes and are none themselves
+        preg_match_all('/^([\w.]+):\s*\n(?!(?:[ \t]+.*\n)*?[ \t]+resource:)/m', $code, $routes);
         $lines = array_map(static fn ($id) => "route $id", $routes[1]);
     }
 

@@ -115,3 +115,64 @@ jobs:
         run: tail -n 40 "$RUNNER_TEMP"/matrix/*.log "$RUNNER_TEMP"/{app,root}/*.log /tmp/contao-db.*/*.log
       - if: always()
         run: skills/contao-upgrade/scripts/test-app.sh down "$RUNNER_TEMP/app"
+
+  # Creates a bundle per profile, checks it, installs it in Contao and uses it there
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [minimal, content-element, frontend-module, backend-module, api, integration, complex]
+    env:
+      ACME_EXAMPLE_API_TOKEN: secret
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: intl, pdo_mysql, pdo_sqlite
+          coverage: none
+      - run: sudo apt-get update -q && sudo apt-get install -y -q mariadb-server
+      # The other profiles get a name that sorts and reads differently
+      - run: |
+          name=zulu-4-media/contao-demo
+          [ ${{ matrix.profile }} = complex ] && name=acme/example-bundle
+          php skills/contao-bundle/scripts/create.php $name bundle --profile=${{ matrix.profile }} --author="Jörg \"X\" Müller"
+          composer validate --strict --working-dir=bundle
+          if grep -rnE '@(if|endif)|%(author|year|description|license)%' bundle; then exit 1; fi
+          if [ ${{ matrix.profile }} != complex ] && grep -rniE 'acme|example.?bundle' bundle; then exit 1; fi
+      - run: skills/contao-bundle/scripts/matrix.sh bundle "$RUNNER_TEMP/matrix"
+      - name: No test was skipped
+        run: |
+          # The line is coloured. With skipped tests it reads "OK, but some tests were skipped!"
+          grep -F 'OK (' "$RUNNER_TEMP/matrix/phpunit-5.7.log"
+          grep -F 'OK (' "$RUNNER_TEMP/matrix/phpunit-6.0.log"
+      - if: matrix.profile == 'complex'
+        run: |
+          for v in 5.7 6.0; do
+            mkdir -p "$RUNNER_TEMP/app/app-$v/config"
+            cp tests/bundle/config.yaml "$RUNNER_TEMP/app/app-$v/config/"
+          done
+      - run: skills/contao-bundle/scripts/test-app.sh up bundle "$RUNNER_TEMP/app"
+      - run: |
+          for v in 5.7 6.0; do
+            php skills/contao-bundle/scripts/probe.php "$RUNNER_TEMP/app/app-$v" bundle skills/contao-bundle/scripts/smoke.php
+          done
+        # minimal only has a Twig filter, there is nothing to find
+        if: matrix.profile != 'minimal'
+      - if: matrix.profile == 'complex'
+        run: |
+          php -S 127.0.0.1:8099 -t tests/bundle >/dev/null 2>&1 &
+          sleep 1
+          for v in 5.7 6.0; do
+            app="$RUNNER_TEMP/app/app-$v"
+            php "$app/vendor/bin/contao-console" acme-example:feed | grep -F 'https://example.com/2'
+            php "$app/vendor/bin/contao-console" acme-example:import | grep -F '2 new items.'
+            php "$app/vendor/bin/contao-console" acme-example:import | grep -F '0 new items.'
+            php skills/contao-bundle/scripts/probe.php "$app" bundle tests/bundle/checks.php
+          done
+      - if: failure()
+        run: tail -n 40 "$RUNNER_TEMP"/matrix/*.log "$RUNNER_TEMP"/app/*.log /tmp/contao-db.*/*.log
+      - if: always()
+        run: skills/contao-bundle/scripts/test-app.sh down "$RUNNER_TEMP/app"

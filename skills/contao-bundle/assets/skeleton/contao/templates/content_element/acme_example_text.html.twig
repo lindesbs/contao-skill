@@ -1,0 +1,10 @@
+{% trans_default_domain 'contao_default' %}
+{% extends '@Contao/content_element/_base.html.twig' %}
+{% use '@Contao/component/_rich_text.html.twig' %}
+
+{% block content %}
+    {% if minutes %}
+        <p class="reading-time">{{ 'MSC.acme_example_reading_time'|trans([minutes]) }}</p>
+    {% endif %}
+    {{ block('rich_text_component') }}
+{% endblock %}

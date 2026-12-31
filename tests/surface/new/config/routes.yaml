@@ -1,0 +1,6 @@
+acme:
+    resource: ../src/Controller
+    type: attribute
+
+acme_direct:
+    path: /direct

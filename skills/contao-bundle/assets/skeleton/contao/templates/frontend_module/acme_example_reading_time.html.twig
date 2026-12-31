@@ -1,0 +1,6 @@
+{% trans_default_domain 'contao_default' %}
+{% extends '@Contao/frontend_module/_base.html.twig' %}
+
+{% block content %}
+    <p class="reading-time">{{ 'MSC.acme_example_reading_time'|trans([minutes]) }}</p>
+{% endblock %}

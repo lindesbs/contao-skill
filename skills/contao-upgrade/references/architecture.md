@@ -125,8 +125,8 @@ class MemberRepository
   `/** @var list<array{id: int|string, stars: int|string}> $rows */` above the query.
 - Return a DTO, `null`, `list<Foo>` or a single value such as a count. Never a model, a `Collection`, a
   `Result` or a row.
-- Write the values as they are stored and read them the same way. Decoding belongs to the output, see step 8 in
-  [SKILL.md](../SKILL.md).
+- Write the values as they are stored and read them the same way. Decoding belongs to the output, see
+  [encoding.md](encoding.md).
 - No base repository and no interface with a single implementation.
 
 **Exception: migrations.** They use `Connection` directly, as in the core. A migration must keep working when
