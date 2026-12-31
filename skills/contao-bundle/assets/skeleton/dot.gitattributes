@@ -3,6 +3,7 @@
 /.github/ export-ignore
 /.gitignore export-ignore
 /.twig-cs-fixer.php export-ignore
+/deptrac.yaml export-ignore
 /ecs.php export-ignore
 /phpstan.dist.neon export-ignore
 /phpunit.dist.xml export-ignore

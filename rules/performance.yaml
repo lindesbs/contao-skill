@@ -1,0 +1,28 @@
+title: Performance
+rules:
+  - id: PERF-001
+    title: No query runs inside a loop.
+    why: A list with 100 records then takes 100 queries.
+    level: must
+    applies_to: [new-bundle, development, review]
+    exceptions: Imports and migrations that write record by record.
+    check: search
+  - id: PERF-002
+    title: Queries only load what is shown, with a limit or `iterateAssociative()` if a table can grow without bounds.
+    why: Memory runs out on the largest website, not on the developer's.
+    level: must
+    applies_to: [new-bundle, development, review]
+    check: review
+  - id: PERF-003
+    title: Pages with content of the bundle can be cached, and the cache is cleared with cache tags when a record changes.
+    why: Otherwise visitors see old content, or every visit builds the page anew.
+    level: should
+    applies_to: [new-bundle, development, review]
+    exceptions: Output that depends on the visitor. It is marked as private or uncacheable.
+    check: review
+  - id: PERF-004
+    title: Requests to other servers have a timeout and do not run while a page is built.
+    why: If the other server hangs, the website hangs.
+    level: must
+    applies_to: [new-bundle, development, review]
+    check: review

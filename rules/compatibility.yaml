@@ -10,33 +10,33 @@ rules:
     title: What others may use stays until the next major version and reports itself with `trigger_deprecation()` or `deprecated:`.
     why: An update must not break a website without warning.
     level: must
-    applies_to: [development, migration]
+    applies_to: [development, migration, review]
     check: review
     see: architecture.md
   - id: COMP-003
     title: New classes that nobody is meant to extend or call are `@internal`.
     why: They may then change in any release.
     level: must
-    applies_to: [new-bundle, development, migration]
+    applies_to: [new-bundle, development, migration, review]
     check: review
   - id: COMP-004
     title: Classes marked `@internal` in Contao or Symfony are not used.
     why: They are not covered by any promise. The tools do not report it.
     level: must
-    applies_to: [new-bundle, development, migration]
+    applies_to: [new-bundle, development, migration, review]
     check: review
   - id: COMP-005
     title: Code asks for the feature with `class_exists()` or `method_exists()`, not for the version.
     why: The version says nothing about the feature.
     level: must
-    applies_to: [new-bundle, development, migration]
+    applies_to: [new-bundle, development, migration, review]
     check: review
     see: version-traps.md
   - id: COMP-006
     title: "`require` lists every package whose classes `src/` uses, and only versions that were tested."
     why: What the core brings along today may be gone tomorrow.
     level: must
-    applies_to: [new-bundle, development, migration]
+    applies_to: [new-bundle, development, migration, review]
     check: review
   - id: COMP-007
     title: A higher minimum version of Contao or PHP comes with a new major version, or a new minor version for `0.x`.
@@ -55,6 +55,13 @@ rules:
     title: Deprecations the bundle causes in Contao, Symfony and Doctrine are listed. Those that end within the supported versions are fixed.
     why: They are the breaks of the next upgrade. The rest is reported, not rebuilt.
     level: must
-    applies_to: [new-bundle, development, migration]
+    applies_to: [new-bundle, development, migration, review]
     check: scripts/probe.php
     see: testing.md
+  - id: COMP-010
+    title: Nothing is used that does not exist in one of the supported versions.
+    why: The page breaks, or the feature silently stops working.
+    level: must
+    applies_to: [new-bundle, development, migration, review]
+    check: phpstan, for the rest search
+    see: breaking-changes.md

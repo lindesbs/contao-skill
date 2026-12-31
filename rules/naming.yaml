@@ -4,27 +4,27 @@ rules:
     title: New classes and templates are named as in the core, e.g. `Controller\ContentElement\FooBarController` with `content_element/foo_bar`.
     why: Contao derives type and template from the class name.
     level: must
-    applies_to: [new-bundle, development, migration]
+    applies_to: [new-bundle, development, migration, review]
     check: review
   - id: NAM-002
     title: Tables, fields, insert tags, templates, service IDs, parameters and routes carry a prefix of the bundle.
     why: All extensions share these names.
     level: must
-    applies_to: [new-bundle, development, migration]
+    applies_to: [new-bundle, development, migration, review]
     exceptions: Published names stay as they are.
     check: review
   - id: NAM-003
     title: Service IDs, parameters, routes and new Twig variables are in `snake_case`.
     why: Symfony's coding standard.
     level: must
-    applies_to: [new-bundle, development, migration]
+    applies_to: [new-bundle, development, migration, review]
     exceptions: Controllers use their class name as service ID.
     check: review
   - id: NAM-004
     title: "`Interface`, `Trait` and `Exception` are suffixes, `Abstract` is a prefix. DTOs and enums have no suffix."
     why: Symfony's coding standard.
     level: must
-    applies_to: [new-bundle, development, migration]
+    applies_to: [new-bundle, development, migration, review]
     check: review
   - id: NAM-005
     title: Types of elements and modules do not change, not even when the class gets a new name.

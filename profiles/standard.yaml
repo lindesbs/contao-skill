@@ -1,6 +1,8 @@
 name: standard
 for: Existing bundles that are actively developed, if the user wants more than legacy.
 phpstan_level: 8
-phpstan_ignore_iterable_value: true
+phpstan_ignore_iterable_value: false
 phpstan_baseline: Only with a reason per entry
 phpunit: Required for new logic
+architecture: Yes, if the bundle has the directories
+mutation_tests: "Optional"

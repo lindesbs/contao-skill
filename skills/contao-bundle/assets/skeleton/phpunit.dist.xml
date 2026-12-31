@@ -13,7 +13,8 @@
             <directory>tests</directory>
         </testsuite>
     </testsuites>
-    <source>
+    <!-- Only deprecations that the bundle causes itself fail, not those between other packages -->
+    <source ignoreIndirectDeprecations="true">
         <include>
             <directory>src</directory>
         </include>

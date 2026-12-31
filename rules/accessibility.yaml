@@ -1,0 +1,33 @@
+title: Accessibility
+rules:
+  - id: A11Y-001
+    title: Images have an `alt` attribute, empty for decoration. Images of editors are output with the `figure` component.
+    why: Screen readers otherwise read out the file name.
+    level: must
+    applies_to: [new-bundle, development, review]
+    check: search
+  - id: A11Y-002
+    title: Every form field has a label that is connected to it.
+    why: A placeholder disappears while typing and is not a label.
+    level: must
+    applies_to: [new-bundle, development, review]
+    check: search
+  - id: A11Y-003
+    title: What can be clicked is a link or a button, and works with the keyboard.
+    why: A `div` with a click handler cannot be reached with the keyboard.
+    level: must
+    applies_to: [new-bundle, development, review]
+    check: search
+  - id: A11Y-004
+    title: Headings, lists and tables use their HTML elements, and editors can choose the level of a headline.
+    why: Screen readers use them to navigate.
+    level: must
+    applies_to: [new-bundle, development, review]
+    check: review
+  - id: A11Y-005
+    title: Changes without a new page are announced, e.g. with `role="status"`, and the focus stays visible.
+    why: Otherwise nobody who cannot see the screen notices them.
+    level: must
+    applies_to: [new-bundle, development, review]
+    exceptions: Output that does not change after loading.
+    check: review

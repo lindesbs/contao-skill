@@ -11,7 +11,7 @@ rules:
     title: ECS, Rector, PHPStan and the bundle's tests run against every target version.
     why: A method that exists in one version may be gone in the next.
     level: must
-    applies_to: [new-bundle, development, migration]
+    applies_to: [new-bundle, development, migration, review]
     check: scripts/matrix.sh
   - id: TEST-003
     title: A failed or skipped check is reported as failed or skipped.
@@ -30,7 +30,7 @@ rules:
     title: A new bundle has PHPUnit tests for every branch and calculation in its services and repositories.
     why: That is where the errors are. Getters and wiring need no test.
     level: must
-    applies_to: [new-bundle]
+    applies_to: [new-bundle, review]
     check: phpunit
   - id: TEST-006
     title: A bundle without tests does not get a test suite unasked.
@@ -42,5 +42,5 @@ rules:
     title: Test data contains umlauts, `&`, `<`, brackets and quotes, and for 5.7 also encoded values. Empty and unknown values are tested too.
     why: Most differences between 5.7 and 6.0 only show there.
     level: must
-    applies_to: [new-bundle, development, migration]
+    applies_to: [new-bundle, development, migration, review]
     check: review

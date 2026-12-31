@@ -26,6 +26,7 @@
         "contao/easy-coding-standard": "^8.0",
         "contao/manager-plugin": "^2.0",
         "contao/rector": "^1.3",
+        "deptrac/deptrac": "^4.7",
         "phpstan/phpstan": "^2.1",
         "phpstan/phpstan-symfony": "^2.0",
         "phpunit/phpunit": "^12.5",
@@ -52,27 +53,44 @@
             "dealerdirect/phpcodesniffer-composer-installer": false,
             "php-http/discovery": false
         },
+        "audit": {
+            "abandoned": "report"
+        },
         "sort-packages": true
     },
     "extra": {
         "contao-manager-plugin": "Acme\\ExampleBundle\\ContaoManager\\Plugin"
     },
     "scripts": {
-        "ecs:check": "ecs check",
-        "ecs:fix": "ecs check --fix",
-        "phpstan": "phpstan analyse --memory-limit=1G",
-        "qa": [
+        "analyse": "phpstan analyse --memory-limit=1G",
+        "architecture": "deptrac analyse --no-cache --no-progress",
+        "lint": [
             "@composer validate --strict",
-            "@ecs:check",
+            "ecs check",
+            "twig-cs-fixer lint"
+        ],
+        "qa": [
+            "@lint",
             "@rector:check",
-            "@phpstan",
-            "@twig:check",
-            "@test"
+            "@analyse",
+            "@architecture",
+            "@test",
+            "@composer audit"
+        ],
+        "qa:fix": [
+            "@rector:fix",
+            "ecs check --fix",
+            "twig-cs-fixer lint --fix"
         ],
         "rector:check": "rector process --dry-run",
         "rector:fix": "rector process",
         "test": "phpunit",
-        "twig:check": "twig-cs-fixer lint",
-        "twig:fix": "twig-cs-fixer lint --fix"
+        "test:coverage": [
+            "@putenv XDEBUG_MODE=coverage",
+            "phpunit --coverage-text --coverage-clover=var/coverage.xml"
+        ],
+        "test:functional": "phpunit --group=functional --do-not-fail-on-empty-test-suite",
+        "test:integration": "phpunit --group=integration --do-not-fail-on-empty-test-suite",
+        "test:unit": "phpunit --exclude-group=integration,functional"
     }
 }

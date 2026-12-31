@@ -4,22 +4,22 @@ rules:
     title: Everything with behaviour is a service. No static helpers, no logic in DCA files, `config.php` or models.
     why: It can be injected, replaced and tested.
     level: must
-    applies_to: [new-bundle, development, migration]
+    applies_to: [new-bundle, development, migration, review]
     check: review
     see: architecture.md
   - id: ARCH-002
     title: All database access is in `src/Repository`.
     why: Differences between the versions and between models and rows are handled in one place.
     level: must
-    applies_to: [new-bundle, development, migration]
+    applies_to: [new-bundle, development, migration, review]
     exceptions: Migrations use the connection directly.
-    check: search
+    check: search, deptrac
     see: architecture.md
   - id: ARCH-003
     title: Records and other structured data are passed on as DTOs, `final readonly` classes in `src/Dto` without Contao classes.
     why: Models and rows have other types in 5.7 than in 6.0, a DTO has the same ones everywhere.
     level: must
-    applies_to: [new-bundle, development, migration]
+    applies_to: [new-bundle, development, migration, review]
     exceptions: Signatures that Contao dictates.
     check: review
     see: architecture.md
@@ -27,13 +27,13 @@ rules:
     title: Controllers, listeners, callbacks and commands only take the input, call a service and return the result.
     why: The logic can then be used and tested without a request.
     level: must
-    applies_to: [new-bundle, development, migration]
+    applies_to: [new-bundle, development, migration, review]
     check: review
     see: architecture.md
   - id: ARCH-005
     title: No interface with a single implementation, no factory, mapper, layer or option for a case that does not exist.
     why: '"Do not over-engineer!", says the `AGENTS.md` of the core.'
     level: must
-    applies_to: [new-bundle, development, migration]
+    applies_to: [new-bundle, development, migration, review]
     exceptions: Extension points that are meant for other bundles.
     check: review

@@ -12,9 +12,11 @@ In brackets: who checks it. `search` is a search command in [no-gos.md](no-gos.m
 |---|---|---|---|
 | For | Upgrades and existing bundles. The default for migrations. | Existing bundles that are actively developed, if the user wants more than legacy. | The default for new bundles. |
 | PHPStan level | 6 | 8 | 10 |
-| Ignore `missingType.iterableValue` | Yes | Yes | No |
+| Ignore `missingType.iterableValue` | Yes | No | No |
 | PHPStan baseline | Only for errors that existed before, never for new ones | Only with a reason per entry | None |
 | PHPUnit | Existing tests stay green | Required for new logic | Required |
+| Architecture check with Deptrac | Optional | Yes, if the bundle has the directories | Yes |
+| Mutation tests | No | Optional | Recommended for calculations |
 
 ## PHP
 
@@ -25,6 +27,7 @@ In brackets: who checks it. `search` is a search command in [no-gos.md](no-gos.m
 - **PHP-005** must [ecs]: The code follows the official Contao coding standard. Bundles read like the core, and diffs show content instead of formatting. **Except:** Legacy code in `contao/` and `src/Resources/contao/`. The core does not apply the rule set there either.
 - **PHP-006** must [review]: Errors are fixed, not silenced. No `@`, no blanket `ignoreErrors`, no `catch (\Throwable)` to get a check green. The check then says nothing any more. **Except:** `missingType.iterableValue`, which the core ignores as well, in the profiles legacy and standard.
 - **PHP-007** should [review]: Exceptions are as specific as possible. The message is a sentence and puts names in double quotes. Whoever reads the log finds the cause without opening the code.
+- **PHP-008** must [search]: No debug output is left, such as `dump()` or `var_dump()`. Visitors see it, and it can contain data that is not meant for them.
 
 ## Symfony
 
@@ -45,11 +48,12 @@ In brackets: who checks it. `search` is a search command in [no-gos.md](no-gos.m
 - **CTO-008** must [review]: The package type is `contao-bundle`. It requires `contao/core-bundle`, not `contao/manager-bundle`. The bundle also has to work without the Managed Edition.
 - **CTO-009** must [review]: Long-running cron jobs only run on the command line. Otherwise a visitor waits for them.
 - **CTO-011** must [Compare the values before and after, restore the backup]: Changes to stored data are tried on a copy with real data, including the way back. The report says how to go back. Contao migrations only go forward. Without a backup, a wrong conversion is final. **Except:** Bundles that change no stored data. See [data-migration.md](data-migration.md).
+- **CTO-012** must [search]: Superglobals, `$GLOBALS['objPage']`, `exit` and the other old ways in the table "Coding style" of the no-gos are not used. They bypass Symfony, and much of it goes in Contao 7. **Except:** Old code that works in every supported version is only reported. See [no-gos.md](no-gos.md).
 
 ## Architecture
 
 - **ARCH-001** must [review]: Everything with behaviour is a service. No static helpers, no logic in DCA files, `config.php` or models. It can be injected, replaced and tested. See [architecture.md](architecture.md).
-- **ARCH-002** must [search]: All database access is in `src/Repository`. Differences between the versions and between models and rows are handled in one place. **Except:** Migrations use the connection directly. See [architecture.md](architecture.md).
+- **ARCH-002** must [search, deptrac]: All database access is in `src/Repository`. Differences between the versions and between models and rows are handled in one place. **Except:** Migrations use the connection directly. See [architecture.md](architecture.md).
 - **ARCH-003** must [review]: Records and other structured data are passed on as DTOs, `final readonly` classes in `src/Dto` without Contao classes. Models and rows have other types in 5.7 than in 6.0, a DTO has the same ones everywhere. **Except:** Signatures that Contao dictates. See [architecture.md](architecture.md).
 - **ARCH-004** must [review]: Controllers, listeners, callbacks and commands only take the input, call a service and return the result. The logic can then be used and tested without a request. See [architecture.md](architecture.md).
 - **ARCH-005** must [review]: No interface with a single implementation, no factory, mapper, layer or option for a case that does not exist. "Do not over-engineer!", says the `AGENTS.md` of the core. **Except:** Extension points that are meant for other bundles.
@@ -64,7 +68,8 @@ In brackets: who checks it. `search` is a search command in [no-gos.md](no-gos.m
 - **SEC-006** must [review]: Permissions are checked on the server with `isGranted()` or a voter, not by hiding a button. The URL still works. See [no-gos.md](no-gos.md).
 - **SEC-007** must [review]: Request values are stored the way the version stores its own data, encoded in 5.7 and raw in 6.0. 5.7 prints database values unescaped in many places. See [version-traps.md](version-traps.md).
 - **SEC-008** must [review]: No passwords, tokens or keys in the repository, in log messages or in test data. A published secret stays published.
-- **SEC-009** must [composer audit]: Known vulnerabilities in the installed packages are named in the report. The test scripts install old versions on purpose and do not stop at advisories.
+- **SEC-009** must [composer audit]: Known vulnerabilities in the installed packages are named in the report. They concern every website with the bundle, even if the fix is up to somebody else.
+- **SEC-010** must [search]: Commands run through `Symfony\Component\Process\Process` with a list of arguments. No PHP code is built from strings. A value from outside could run its own commands.
 
 ## Naming
 
@@ -85,6 +90,7 @@ In brackets: who checks it. `search` is a search command in [no-gos.md](no-gos.m
 - **COMP-007** must [review]: A higher minimum version of Contao or PHP comes with a new major version, or a new minor version for `0.x`. Existing installations are not pulled along by accident.
 - **COMP-008** must [review]: No unsolicited refactoring. Old code that works in every target version is reported, not rebuilt. It hides the changes that matter. See [no-gos.md](no-gos.md).
 - **COMP-009** must [scripts/probe.php]: Deprecations the bundle causes in Contao, Symfony and Doctrine are listed. Those that end within the supported versions are fixed. They are the breaks of the next upgrade. The rest is reported, not rebuilt. See [testing.md](testing.md).
+- **COMP-010** must [phpstan, for the rest search]: Nothing is used that does not exist in one of the supported versions. The page breaks, or the feature silently stops working. See [breaking-changes.md](breaking-changes.md).
 
 ## Testing
 

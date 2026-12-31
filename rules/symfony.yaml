@@ -4,7 +4,7 @@ rules:
     title: Dependencies and parameters come through the constructor, not from the container.
     why: The class shows what it needs and can be tested.
     level: must
-    applies_to: [new-bundle, development, migration]
+    applies_to: [new-bundle, development, migration, review]
     exceptions: Classes that Contao creates itself (old modules and elements, widgets, models). They fetch one public service.
     check: search
     see: architecture.md
@@ -12,39 +12,39 @@ rules:
     title: Services are defined explicitly, with `autoconfigure` but without autowiring.
     why: Symfony advises it for reusable bundles and the core does it.
     level: must
-    applies_to: [new-bundle]
+    applies_to: [new-bundle, review]
     check: review
     see: architecture.md
   - id: SF-003
     title: The way a bundle already defines its services is kept. No class is both defined explicitly and loaded with `resource:`.
     why: Registered twice, its hooks run twice.
     level: must
-    applies_to: [development, migration]
+    applies_to: [development, migration, review]
     check: review
     see: architecture.md
   - id: SF-004
     title: Services are private.
     why: A public service is an interface that others rely on.
     level: must
-    applies_to: [new-bundle, development, migration]
+    applies_to: [new-bundle, development, migration, review]
     exceptions: Services that a legacy class has to fetch, and those meant for other bundles.
     check: review
   - id: SF-005
     title: The bundle class extends `AbstractBundle`.
     why: Configuration and services load without a separate extension class, and the bundle's root is the directory above `src/`.
     level: must
-    applies_to: [new-bundle]
+    applies_to: [new-bundle, review]
     check: review
   - id: SF-006
     title: Settings of the bundle are declared and validated in `configure()`.
     why: A typing error in the configuration is reported when the container is built, not when a visitor comes by.
     level: must
-    applies_to: [new-bundle]
+    applies_to: [new-bundle, review]
     exceptions: Bundles without settings. Do not invent any.
     check: review
   - id: SF-007
     title: Services keep no state, or implement `ResetInterface`.
     why: Contao handles messages in long-running workers, where the state survives into the next message.
     level: should
-    applies_to: [new-bundle, development, migration]
+    applies_to: [new-bundle, development, migration, review]
     check: review

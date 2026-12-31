@@ -8,7 +8,7 @@
 
 - **Why:** It is the page people see on Packagist and GitHub.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews
 - **Check:** review
 
 ## DOC-002
@@ -17,7 +17,7 @@
 
 - **Why:** They are its public surface.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles
+- **Applies to:** new bundles, development in existing bundles, reviews
 - **Check:** review
 
 ## DOC-003
@@ -26,7 +26,7 @@
 
 - **Why:** They do not read the diff.
 - **Level:** must
-- **Applies to:** development in existing bundles, migrations
+- **Applies to:** development in existing bundles, migrations, reviews
 - **Check:** review
 
 ## DOC-004
@@ -35,7 +35,7 @@
 
 - **Why:** Repeated signatures go out of date.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews
 - **Check:** review
 
 ## DOC-005
@@ -44,5 +44,5 @@
 
 - **Why:** Without a licence nobody may use the bundle.
 - **Level:** must
-- **Applies to:** new bundles
+- **Applies to:** new bundles, reviews
 - **Check:** composer validate --strict

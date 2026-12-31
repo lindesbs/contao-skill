@@ -114,8 +114,8 @@ function composer(string $json, array $features): string
     }
 
     if (!isset($data['require-dev']['vincentlanglet/twig-cs-fixer'])) {
-        unset($data['scripts']['twig:check'], $data['scripts']['twig:fix']);
-        $data['scripts']['qa'] = array_values(array_diff($data['scripts']['qa'], ['@twig:check']));
+        $data['scripts']['lint'] = array_values(array_diff($data['scripts']['lint'], ['twig-cs-fixer lint']));
+        $data['scripts']['qa:fix'] = array_values(array_diff($data['scripts']['qa:fix'], ['twig-cs-fixer lint --fix']));
     }
 
     return json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)."\n";

@@ -17,7 +17,7 @@
 
 - **Why:** An update must not break a website without warning.
 - **Level:** must
-- **Applies to:** development in existing bundles, migrations
+- **Applies to:** development in existing bundles, migrations, reviews
 - **Check:** review
 - **Details:** [architecture.md](../skills/contao-upgrade/references/architecture.md)
 
@@ -27,7 +27,7 @@
 
 - **Why:** They may then change in any release.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews
 - **Check:** review
 
 ## COMP-004
@@ -36,7 +36,7 @@
 
 - **Why:** They are not covered by any promise. The tools do not report it.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews
 - **Check:** review
 
 ## COMP-005
@@ -45,7 +45,7 @@
 
 - **Why:** The version says nothing about the feature.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews
 - **Check:** review
 - **Details:** [version-traps.md](../skills/contao-upgrade/references/version-traps.md)
 
@@ -55,7 +55,7 @@
 
 - **Why:** What the core brings along today may be gone tomorrow.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews
 - **Check:** review
 
 ## COMP-007
@@ -83,6 +83,16 @@
 
 - **Why:** They are the breaks of the next upgrade. The rest is reported, not rebuilt.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews
 - **Check:** scripts/probe.php
 - **Details:** [testing.md](../skills/contao-upgrade/references/testing.md)
+
+## COMP-010
+
+**Nothing is used that does not exist in one of the supported versions.**
+
+- **Why:** The page breaks, or the feature silently stops working.
+- **Level:** must
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews
+- **Check:** phpstan, for the rest search
+- **Details:** [breaking-changes.md](../skills/contao-upgrade/references/breaking-changes.md)

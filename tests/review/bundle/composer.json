@@ -1,0 +1,9 @@
+{
+    "name": "acme/broken-bundle",
+    "type": "symfony-bundle",
+    "require": {
+        "contao/manager-bundle": "^5.3 || ^6.0",
+        "phpunit/phpunit": "^12.4",
+        "psr/log": "*"
+    }
+}

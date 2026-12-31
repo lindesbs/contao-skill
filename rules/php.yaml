@@ -4,44 +4,50 @@ rules:
     title: New PHP files in `src/` and `tests/` start with `declare(strict_types=1)`.
     why: A wrong type fails where it is passed, not three calls later.
     level: must
-    applies_to: [new-bundle, development, migration]
+    applies_to: [new-bundle, development, migration, review]
     check: ecs
   - id: PHP-002
     title: One class per file, and the namespace matches the path (PSR-4).
     why: Composer skips a class in the wrong place, and the error only shows when it is used.
     level: must
-    applies_to: [new-bundle, development, migration]
+    applies_to: [new-bundle, development, migration, review]
     check: composer dump-autoload --optimize --strict-psr
   - id: PHP-003
     title: Parameters, return values and properties have native types.
     why: PHPStan and the reader know what arrives. Documentation can lie, a type cannot.
     level: must
-    applies_to: [new-bundle, development, migration]
+    applies_to: [new-bundle, development, migration, review]
     exceptions: Methods that override an untyped method of the core.
     check: phpstan
   - id: PHP-004
     title: Dependencies are promoted constructor parameters, `private readonly`.
     why: Nobody can swap them later, and there is no assignment to forget.
     level: must
-    applies_to: [new-bundle, development, migration]
+    applies_to: [new-bundle, development, migration, review]
     check: rector for `readonly`, otherwise review
   - id: PHP-005
     title: The code follows the official Contao coding standard.
     why: Bundles read like the core, and diffs show content instead of formatting.
     level: must
-    applies_to: [new-bundle, development, migration]
+    applies_to: [new-bundle, development, migration, review]
     exceptions: Legacy code in `contao/` and `src/Resources/contao/`. The core does not apply the rule set there either.
     check: ecs
   - id: PHP-006
     title: Errors are fixed, not silenced. No `@`, no blanket `ignoreErrors`, no `catch (\Throwable)` to get a check green.
     why: The check then says nothing any more.
     level: must
-    applies_to: [new-bundle, development, migration]
+    applies_to: [new-bundle, development, migration, review]
     exceptions: "`missingType.iterableValue`, which the core ignores as well, in the profiles legacy and standard."
     check: review
   - id: PHP-007
     title: Exceptions are as specific as possible. The message is a sentence and puts names in double quotes.
     why: Whoever reads the log finds the cause without opening the code.
     level: should
-    applies_to: [new-bundle, development, migration]
+    applies_to: [new-bundle, development, migration, review]
     check: review
+  - id: PHP-008
+    title: No debug output is left, such as `dump()` or `var_dump()`.
+    why: Visitors see it, and it can contain data that is not meant for them.
+    level: must
+    applies_to: [new-bundle, development, migration, review]
+    check: search

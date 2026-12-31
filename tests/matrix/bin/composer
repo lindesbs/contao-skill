@@ -1,0 +1,44 @@
+#!/usr/bin/env php
+<?php
+
+// Stands in for Composer, so that matrix.sh can be tested without network. Contao 9.9 stands for a version with
+// known vulnerabilities, 1.0 for one that needs another PHP.
+$arguments = implode(' ', array_slice($argv, 1));
+
+if ('audit' === $argv[1]) {
+    exit(getenv('COMPOSER_NO_SECURITY_BLOCKING') ? 1 : 0);
+}
+
+file_put_contents('calls.log', "$arguments\n", FILE_APPEND);
+
+if (str_contains($arguments, ':~9.9.0') && !getenv('COMPOSER_NO_SECURITY_BLOCKING')) {
+    echo "- Root composer.json requires contao/core-bundle ^9.9, found contao/core-bundle[9.9.0] but these were not loaded, because they are affected by security advisories (\"PKSA-1\").\n";
+    exit(2);
+}
+
+if (str_contains($arguments, ':~1.0.0')) {
+    echo "- contao/core-bundle 1.0.0 require php ^5.4 -> your php version (8.4.1) does not satisfy that requirement.\n";
+    exit(2);
+}
+
+if (str_contains($arguments, 'symfony/http-kernel:~2.0.0')) {
+    echo "- contao/core-bundle[5.7.19, ..., 5.7.20] require symfony/http-kernel ^7.4 -> found symfony/http-kernel[v7.4.0, ..., v7.4.28] but it conflicts with your temporary update constraint (symfony/http-kernel:~2.0.0).\n";
+    exit(2);
+}
+
+@mkdir('vendor/bin', 0o777, true);
+@mkdir('vendor/composer');
+touch('vendor/autoload.php');
+file_put_contents('vendor/composer/installed.json', json_encode(['packages' => [
+    ['name' => 'contao/core-bundle', 'version' => '5.7.20'],
+    ['name' => 'symfony/http-kernel', 'version' => 'v7.4.3'],
+    ['name' => 'symfony/framework-bundle', 'version' => 'v7.4.3'],
+    ['name' => 'symfony/console', 'version' => 'v7.4.3'],
+    ['name' => 'symfony/service-contracts', 'version' => 'v3.6.0'],
+    ['name' => 'symfony/polyfill-php85', 'version' => 'v1.33.0'],
+    ['name' => 'symfony/monolog-bundle', 'version' => 'v4.0.1'],
+]]));
+file_put_contents('vendor/bin/ecs', '<?php echo "clean";');
+// Reads its input like tools that ask questions do
+file_put_contents('vendor/bin/rector', '<?php stream_get_contents(STDIN); echo "1 file would change"; exit(1);');
+file_put_contents('vendor/bin/phpunit', '<?php file_put_contents($argv[2], "<testsuites><testsuite name=\"bundle\" tests=\"5\" skipped=\"2\"/></testsuites>");');

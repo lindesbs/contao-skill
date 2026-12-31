@@ -72,13 +72,14 @@ php scripts/probe.php <workdir>/app-6.0 <bundle> scripts/smoke.php
 scripts/test-app.sh down <workdir>
 ```
 
-- `matrix.sh` runs ECS, Rector, PHPStan, PHPUnit and Twig-CS-Fixer in each version.
+- `matrix.sh` runs ECS, Rector, PHPStan, Deptrac, PHPUnit and Twig-CS-Fixer in each version. Run it once with `--lowest` too, it
+  shows whether the lowest versions in `composer.json` are true. `results.json` has all results, also what was skipped.
 - `test-app.sh` installs the bundle in a real Contao with a throwaway MariaDB. Without MariaDB, say that this is missing;
   do not install it or start containers unasked.
 - `smoke.php` checks that everything the bundle offers has arrived in Contao, and renders elements and modules. It
   does not know what they should show. Write a file for that with real data and look at the result, as described in
   [references/testing.md](references/testing.md).
-- Also run `composer validate --strict` in the bundle.
+- `matrix.sh` does not run `composer validate --strict`. Do it in the bundle, or run `composer qa` there, which has all checks.
 
 ## 5. Finish
 

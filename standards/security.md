@@ -8,7 +8,7 @@
 
 - **Why:** SQL injection.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews
 - **Check:** search
 - **Details:** [no-gos.md](../skills/contao-upgrade/references/no-gos.md)
 
@@ -18,7 +18,7 @@
 
 - **Why:** XSS, at the latest in 6.0, where the database holds raw input.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews
 - **Check:** search
 - **Details:** [no-gos.md](../skills/contao-upgrade/references/no-gos.md)
 
@@ -28,7 +28,7 @@
 
 - **Why:** The visitor could run any insert tag.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews
 - **Check:** review
 - **Details:** [no-gos.md](../skills/contao-upgrade/references/no-gos.md)
 
@@ -38,7 +38,7 @@
 
 - **Why:** Object injection.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews
 - **Check:** search
 - **Details:** [no-gos.md](../skills/contao-upgrade/references/no-gos.md)
 
@@ -48,7 +48,7 @@
 
 - **Why:** Cross-site request forgery.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews
 - **Check:** search
 - **Details:** [no-gos.md](../skills/contao-upgrade/references/no-gos.md)
 
@@ -58,7 +58,7 @@
 
 - **Why:** The URL still works.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews
 - **Check:** review
 - **Details:** [no-gos.md](../skills/contao-upgrade/references/no-gos.md)
 
@@ -68,7 +68,7 @@
 
 - **Why:** 5.7 prints database values unescaped in many places.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews
 - **Check:** review
 - **Details:** [version-traps.md](../skills/contao-upgrade/references/version-traps.md)
 
@@ -78,14 +78,23 @@
 
 - **Why:** A published secret stays published.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews
 - **Check:** review
 
 ## SEC-009
 
 **Known vulnerabilities in the installed packages are named in the report.**
 
-- **Why:** The test scripts install old versions on purpose and do not stop at advisories.
+- **Why:** They concern every website with the bundle, even if the fix is up to somebody else.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews
 - **Check:** composer audit
+
+## SEC-010
+
+**Commands run through `Symfony\Component\Process\Process` with a list of arguments. No PHP code is built from strings.**
+
+- **Why:** A value from outside could run its own commands.
+- **Level:** must
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews
+- **Check:** search
