@@ -24,6 +24,22 @@ documentation are not always accurate either. Verified examples:
 So check every claim with `grep` in `vendor/contao/core-bundle` of the target version before
 building on it.
 
+## Architecture: mandatory
+
+Every class you write or migrate meets the standard of the Contao core and of Symfony's bundles:
+
+- **Services:** everything with behaviour is a service with constructor injection. No static helpers, no
+  logic in DCA files, `config.php` or models.
+- **Repositories:** all database access is in `src/Repository`. No SQL, `Connection`, `Database` or
+  `Model::find…()` anywhere else, except in migrations.
+- **DTOs:** records and other structured data move between your classes and into new templates as
+  `final readonly` classes from `src/Dto`, never as a model or an array.
+
+This does not cancel the smallest possible diff: code that already works in every target version stays as
+it is and goes into the report, unless the user asks to convert it as well. Read
+[references/architecture.md](references/architecture.md) before writing or migrating a class. It holds the
+exact scope, examples for all three and the traps.
+
 ## Workflow
 
 ### 1. Take stock
@@ -70,6 +86,8 @@ search command for existing code.
 - `require-dev`: `contao/easy-coding-standard`, `contao/rector`, `contao/manager-plugin`,
   `phpstan/phpstan`, `phpstan/phpstan-symfony`. With Twig templates also
   `vincentlanglet/twig-cs-fixer`, with tests `contao/test-case` in the same range as the core bundle.
+- `type` is `contao-bundle`. `require` lists every package whose classes `src/` uses, for example
+  `doctrine/dbal` for a repository, in the range the core bundle allows.
 - `composer install` aborts without `allow-plugins`:
 
 ```json
@@ -123,6 +141,8 @@ models), add it to `paths`. Otherwise calls to methods the core has removed go u
   `#[AsContentElement]`, …) with `autoconfigure: true`, and remove the matching entries in
   `config.php` and any `_instanceof` blocks. Keeping both registers the code twice, and an
   `_instanceof` on a removed interface (`ContainerAwareInterface`) stops the container from building.
+- Move the database access of a migrated class into a repository that returns DTOs, and its logic into a
+  service, as in [references/architecture.md](references/architecture.md).
 - Keep the existing structure, class names and directories as long as they work.
   `src/Resources/contao` is still found in 6.0, so there is no need to move it.
 - Preserve parameter behaviour: walk through missing, empty and unknown values one by one. When an
@@ -137,6 +157,8 @@ models), add it to `paths`. Otherwise calls to methods the core has removed go u
 | Hook or event | `EventListener\FooBarListener` | – |
 | Migration | `Migration\FooBarMigration` | – |
 | Model of `tl_foo_bar` | `Model\FooBarModel`, registered in `TL_MODELS` | – |
+| Repository of `tl_foo_bar` | `Repository\FooBarRepository` | Service `vendor_bundle.repository.foo_bar` |
+| DTO | `Dto\FooBar`, without a suffix | – |
 
 - The type is stored in the database. When an existing element or module becomes a controller, set the old
   type explicitly (`#[AsContentElement('old_type')]`), or existing records lose their element.
@@ -214,28 +236,32 @@ version. Do not add a test suite to a bundle that has none unless the user asks 
 `contao/test-case` replaces the Contao framework, so such a test needs no database:
 
 ```php
-class MemberNameTest extends Contao\TestCase\ContaoTestCase
+class MemberRepositoryTest extends Contao\TestCase\ContaoTestCase
 {
-    public function testReturnsAnEmptyNameForAnUnknownMember(): void
+    public function testReturnsNullForAnUnknownMember(): void
     {
         $framework = $this->createContaoFrameworkStub([
             MemberModel::class => $this->createConfiguredAdapterStub(['findById' => null]),
         ]);
 
-        $this->assertSame('', (new MemberName($framework))->get(42));
+        $this->assertNull((new MemberRepository($framework))->find(42));
     }
 }
 ```
 
 This only works for code that gets the models through `ContaoFramework::getAdapter()`. For a filled model
-use `createClassWithPropertiesStub(MemberModel::class, ['firstname' => 'Jörg'])`.
+use `createClassWithPropertiesStub(MemberModel::class, ['firstname' => 'Jörg'])`. Everything behind the
+repository needs no Contao in the test: pass a stub of the repository that returns a DTO.
 
 ### 10. Finish
 
 - README: requirements, template examples in Twig, a note on converting custom templates.
 - After every `ecs --fix`, run the tools again in all versions.
-- Check the complete diff against [references/no-gos.md](references/no-gos.md).
+- Check the complete diff against [references/no-gos.md](references/no-gos.md) and
+  [references/architecture.md](references/architecture.md). The second search command in the no-gos finds database
+  access and container calls outside the repositories. In the classes you wrote or migrated it must find nothing.
 - A higher minimum version of Contao or PHP is a breaking change: recommend a new major version, or
   at least a new minor version for `0.x`, so that existing installations are not pulled along.
 - Commit, push and tag only when asked. With Packagist connected, a tag is public within minutes.
-- Report what changes for users, what was verified (with exact versions) and what was not.
+- Report what changes for users, what was verified (with exact versions), what was not, and which old
+  classes still do without services, repositories and DTOs.

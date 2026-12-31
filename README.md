@@ -28,12 +28,17 @@ official Contao rule sets. Ask your agent for something like:
 If you say nothing about testing, the agent uses a throwaway MariaDB and no containers. Without a
 database it can only run the code checks and the bundle's own tests, not the bundle inside a real Contao.
 
+Code the skill writes or migrates follows the standards of the Contao core and Symfony: behaviour lives in
+services, database access in repositories, and data travels as DTOs. This is mandatory. Old code that already
+works in the target versions is only listed in the report, unless you ask to have it converted too.
+
 What it brings along:
 
 | File | Purpose |
 |---|---|
 | [SKILL.md](skills/contao-upgrade/SKILL.md) | Workflow from taking stock to the release |
 | [breaking-changes.md](skills/contao-upgrade/references/breaking-changes.md) | What is gone from 4.13 to 5.7 to 6.0, checked against the core source, plus commands for other versions |
+| [architecture.md](skills/contao-upgrade/references/architecture.md) | Mandatory rules for services, repositories and DTOs, with examples checked in 5.7 and 6.0 |
 | [no-gos.md](skills/contao-upgrade/references/no-gos.md) | What does not belong in a bundle: security, traps between 5.7 and 6.0, outdated habits, plus a search command |
 | [assets/](skills/contao-upgrade/assets) | Config templates for ECS, PHPStan, Rector, Twig-CS-Fixer and EditorConfig |
 | [matrix.sh](skills/contao-upgrade/scripts/matrix.sh) | Installs a bundle against several Contao versions and runs the tools and the bundle's tests |
