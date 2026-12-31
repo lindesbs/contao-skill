@@ -44,7 +44,7 @@ $failed = 0;
 $passed = 0;
 
 foreach ($surface as $line) {
-    if (!preg_match('/^(content element|front end module|back end module|template|dca column|route|command) (\S+)/', $line, $match)) {
+    if (!preg_match('/^(content element|front end module|back end module|template(?! variable | \(bundle\) )|dca column|route|command) (\S+)/', $line, $match)) {
         continue;
     }
 
