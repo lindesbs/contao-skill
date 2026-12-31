@@ -36,7 +36,7 @@
 
 - **Why:** The user decides on the release from it.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations
+- **Applies to:** new bundles, development in existing bundles, migrations, releases
 - **Check:** review
 
 ## DOD-005
@@ -45,5 +45,5 @@
 
 - **Why:** With Packagist connected, a tag is public within minutes.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations
+- **Applies to:** new bundles, development in existing bundles, migrations, releases
 - **Check:** review

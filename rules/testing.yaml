@@ -4,20 +4,20 @@ rules:
     title: The feature was used inside a real Contao of every target version, and the actual result was looked at.
     why: The code checks do not find missing templates, broken containers or wrongly encoded output.
     level: must
-    applies_to: [new-bundle, development, migration]
+    applies_to: [new-bundle, development, migration, release]
     exceptions: Without a database. The report then says that this check is missing.
     check: scripts/test-app.sh
   - id: TEST-002
     title: ECS, Rector, PHPStan and the bundle's tests run against every target version.
     why: A method that exists in one version may be gone in the next.
     level: must
-    applies_to: [new-bundle, development, migration, review]
+    applies_to: [new-bundle, development, migration, review, release]
     check: scripts/matrix.sh
   - id: TEST-003
     title: A failed or skipped check is reported as failed or skipped.
     why: A made-up success is worse than none.
     level: must
-    applies_to: [new-bundle, development, migration]
+    applies_to: [new-bundle, development, migration, release]
     check: review
   - id: TEST-004
     title: A bug fix starts with a test that fails.

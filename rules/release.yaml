@@ -1,0 +1,53 @@
+title: Release
+rules:
+  - id: REL-001
+    title: Versions follow Semantic Versioning. What breaks a website needs a new major version, something new a minor one, everything else is a patch. In `0.x`, a break needs a new minor version.
+    why: Composer updates within `^1.2` without asking. Users rely on nothing breaking there.
+    level: must
+    applies_to: [release]
+    check: scripts/release.php, for changed behaviour review
+    see: versioning.md
+  - id: REL-002
+    title: The public surface is compared with the last release. Each entry that is gone or changed was intended, or is restored.
+    why: What was removed by accident is only noticed on somebody's website.
+    level: must
+    applies_to: [release]
+    check: scripts/release.php
+  - id: REL-003
+    title: Each version has a section with a date in `CHANGELOG.md`, in words that users of the bundle understand.
+    why: They decide on the update from it. A list of commits does not tell them what changes for them.
+    level: must
+    applies_to: [release]
+    check: scripts/release.php
+  - id: REL-004
+    title: A version that breaks something has upgrade notes with what to do, with an example before and after.
+    why: Users do not read the diff.
+    level: must
+    applies_to: [release]
+    check: scripts/release.php
+    see: versioning.md
+  - id: REL-005
+    title: All checks ran on the commit that is released, in every supported version of Contao, and with the lowest dependencies.
+    why: A small correction after the last test is the classic broken release.
+    level: must
+    applies_to: [release]
+    check: scripts/matrix.sh --lowest, scripts/test-app.sh
+  - id: REL-006
+    title: The package was installed from its archive, as Composer delivers it. It has everything it needs, and no tests or tools.
+    why: Files that Git ignores or `export-ignore` leaves out exist on the developer's computer, but nowhere else.
+    level: must
+    applies_to: [release]
+    check: scripts/release.php, scripts/test-app.sh
+  - id: REL-007
+    title: The README says which version of the bundle runs with which versions of Contao and PHP, and which are maintained.
+    why: Users of older versions of Contao otherwise install the wrong one.
+    level: must
+    applies_to: [release]
+    exceptions: Bundles with a single version line. The requirements are enough.
+    check: scripts/release.php
+  - id: REL-008
+    title: A published tag is never moved or deleted. A mistake gets a new version.
+    why: Others have already installed it, and their `composer.lock` names the commit.
+    level: must
+    applies_to: [release]
+    check: review

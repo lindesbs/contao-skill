@@ -13,12 +13,12 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 ORDER = ["php", "symfony", "contao", "architecture", "security", "performance", "accessibility",
-         "naming", "compatibility", "testing", "documentation", "definition-of-done"]
+         "naming", "compatibility", "testing", "documentation", "release", "definition-of-done"]
 SCOPES = {"new-bundle": "new bundles", "development": "development in existing bundles", "migration": "migrations",
-          "review": "reviews"}
+          "review": "reviews", "release": "releases"}
 # Skills are installed one by one, so each gets its own copy, limited to the rules for its scopes
 SKILLS = {"contao-upgrade": ["migration"], "contao-bundle": ["new-bundle"], "contao-develop": ["development"],
-          "contao-test": ["new-bundle", "development"], "contao-review": ["review"]}
+          "contao-test": ["new-bundle", "development"], "contao-review": ["review"], "contao-release": ["release"]}
 # A skill that only needs some of the topics
 TOPICS = {"contao-test": ["testing", "definition-of-done"]}
 # The same goes for files that several skills need: target -> source
@@ -29,6 +29,9 @@ COPIES = {f"skills/{skill}/{f}": f"skills/contao-upgrade/{f}" for skill in ("con
     for f in ("architecture", "breaking-changes", "encoding", "no-gos", "version-traps")} | {
     f"skills/contao-test/{f}": f"skills/contao-upgrade/{f}"
     for f in ("scripts/matrix.sh", "scripts/test-app.sh", "scripts/probe.php", "scripts/smoke.php", "references/testing.md")} | {
+    f"skills/contao-release/{f}": f"skills/contao-upgrade/{f}"
+    for f in ("scripts/matrix.sh", "scripts/test-app.sh", "scripts/probe.php", "scripts/smoke.php", "scripts/surface.php",
+              "references/versioning.md")} | {
     "skills/contao-review/scripts/matrix.sh": "skills/contao-upgrade/scripts/matrix.sh"} | {
     f"skills/contao-test/assets/{f}": f"skills/contao-bundle/assets/skeleton/{f}" for f in ("phpunit.dist.xml", "deptrac.yaml")} | {
     "skills/contao-develop/references/data-migration.md": "skills/contao-upgrade/references/data-migration.md",

@@ -78,7 +78,7 @@
 
 - **Why:** A published secret stays published.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations, reviews
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews, releases
 - **Check:** review
 
 ## SEC-009
@@ -87,7 +87,7 @@
 
 - **Why:** They concern every website with the bundle, even if the fix is up to somebody else.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations, reviews
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews, releases
 - **Check:** composer audit
 
 ## SEC-010

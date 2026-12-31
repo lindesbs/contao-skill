@@ -1,0 +1,63 @@
+# Publishes a version: "Run workflow" in the "Actions" tab. The tag is only created after all checks are green.
+# Needs "workflow_call:" below "on:" in ci.yml, so that the same checks run here.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version as in CHANGELOG.md, e.g. 1.2.0
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency: release
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Read the notes from the changelog
+        run: |
+          [[ $VERSION =~ ^v?[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|RC)\.?[0-9]+)?$ ]] || { echo "$VERSION is not a version"; exit 1; }
+          number=${VERSION#v}
+          if git tag | grep -qxF -e "$number" -e "v$number"; then echo "$number already exists"; exit 1; fi
+          awk -v version="$number" '
+            /^## / { found = index($0 " ", "[" version "]") || $2 == version || $2 == "v" version; next }
+            found && !/^\[[^]]+\]: / { print }
+          ' CHANGELOG.md > notes.md
+          grep -q '[^[:space:]]' notes.md || { echo "CHANGELOG.md says nothing about $number"; exit 1; }
+          cat notes.md
+      - uses: actions/upload-artifact@v7
+        with:
+          name: notes
+          path: notes.md
+
+  checks:
+    needs: prepare
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    needs: [prepare, checks]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ inputs.version }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: notes
+      - run: |
+          options=()
+          [[ $VERSION == *-* ]] && options+=(--prerelease)
+          gh release create "$VERSION" --target "$GITHUB_SHA" --title "$VERSION" --notes-file notes.md "${options[@]}"

@@ -8,7 +8,7 @@
 
 - **Why:** The code checks do not find missing templates, broken containers or wrongly encoded output.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations
+- **Applies to:** new bundles, development in existing bundles, migrations, releases
 - **Exceptions:** Without a database. The report then says that this check is missing.
 - **Check:** scripts/test-app.sh
 
@@ -18,7 +18,7 @@
 
 - **Why:** A method that exists in one version may be gone in the next.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations, reviews
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews, releases
 - **Check:** scripts/matrix.sh
 
 ## TEST-003
@@ -27,7 +27,7 @@
 
 - **Why:** A made-up success is worse than none.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations
+- **Applies to:** new bundles, development in existing bundles, migrations, releases
 - **Check:** review
 
 ## TEST-004

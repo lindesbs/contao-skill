@@ -28,6 +28,9 @@ could not run src/Resources/contao/dca/tl_broken.php, list its entries by hand
 + requires php ^8.3
 + route acme_direct
 - service acme.tags
+- setting old_setting
 - template ce_acme_box
 + template content_element/acme_box
-20 gone, 11 new, 6 unchanged
++ template variable link
++ template variable title
+21 gone, 13 new, 7 unchanged

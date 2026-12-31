@@ -223,8 +223,8 @@ What the file has to cover, and how to write PHPUnit tests, is in [references/te
 - Check the complete diff against [references/no-gos.md](references/no-gos.md) and
   [references/architecture.md](references/architecture.md). The second search command in the no-gos finds database
   access and container calls outside the repositories. In the classes you wrote or migrated it must find nothing.
-- A higher minimum version of Contao or PHP is a breaking change: recommend a new major version, or
-  at least a new minor version for `0.x`, so that existing installations are not pulled along.
+- Recommend a version number, see [references/versioning.md](references/versioning.md). A higher minimum version of Contao or PHP
+  is a breaking change and needs a new major version, or a new minor version for `0.x`.
 - Commit, push and tag only when asked. With Packagist connected, a tag is public within minutes.
 - Give the user the completed migration report: what changes for users, what was verified (with exact versions), what
   was not, how to go back, and which old classes still do without services, repositories and DTOs.

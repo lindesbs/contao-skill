@@ -17,7 +17,7 @@
 
 - **Why:** An update must not break a website without warning.
 - **Level:** must
-- **Applies to:** development in existing bundles, migrations, reviews
+- **Applies to:** development in existing bundles, migrations, reviews, releases
 - **Check:** review
 - **Details:** [architecture.md](../skills/contao-upgrade/references/architecture.md)
 
@@ -55,7 +55,7 @@
 
 - **Why:** What the core brings along today may be gone tomorrow.
 - **Level:** must
-- **Applies to:** new bundles, development in existing bundles, migrations, reviews
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews, releases
 - **Check:** review
 
 ## COMP-007
@@ -64,7 +64,7 @@
 
 - **Why:** Existing installations are not pulled along by accident.
 - **Level:** must
-- **Applies to:** development in existing bundles, migrations
+- **Applies to:** development in existing bundles, migrations, releases
 - **Check:** review
 
 ## COMP-008
