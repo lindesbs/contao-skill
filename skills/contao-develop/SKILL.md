@@ -51,7 +51,7 @@ examples belong to one bundle with the prefix `acme_branch`, and were checked to
 | Interaction in the browser | [stimulus.md](references/components/stimulus.md) |
 | Texts, so nearly always | [translations.md](references/components/translations.md) |
 
-Then, if they apply: [architecture.md](references/architecture.md) for service configuration and settings,
+Then, if they apply: [architecture.md](references/architecture.md) for service configuration, settings and where each class and file belongs,
 [encoding.md](references/encoding.md) for texts from outside that are stored or printed, and
 [version-traps.md](references/version-traps.md) for what differs between the versions. For Contao 4.13 to 5.6 check every
 class and attribute in the core of that version, the guides do not cover them.

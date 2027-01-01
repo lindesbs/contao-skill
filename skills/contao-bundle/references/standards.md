@@ -90,10 +90,11 @@ In brackets: who checks it. `search` is a search command in [no-gos.md](no-gos.m
 
 ## Naming
 
-- **NAM-001** must [review]: New classes and templates are named as in the core, e.g. `Controller\ContentElement\FooBarController` with `content_element/foo_bar`. Contao derives type and template from the class name.
+- **NAM-001** must [review]: New classes and templates are named as in the core. Elements and modules start with the prefix of the bundle, e.g. `Controller\ContentElement\AcmeFooBarController` with `content_element/acme_foo_bar`. Contao derives type and template from the class name.
 - **NAM-002** must [review]: Tables, fields, insert tags, templates, service IDs, parameters and routes carry a prefix of the bundle. All extensions share these names. **Except:** Published names stay as they are.
 - **NAM-003** must [review]: Service IDs, parameters, routes and new Twig variables are in `snake_case`. Symfony's coding standard. **Except:** Controllers use their class name as service ID.
 - **NAM-004** must [review]: `Interface`, `Trait` and `Exception` are suffixes, `Abstract` is a prefix. DTOs and enums have no suffix. Symfony's coding standard.
+- **NAM-006** must [review]: Each kind of class and file is in the directory that the tables in `architecture.md` name. Everybody finds it without searching, and Deptrac and the review go by the directory. **Except:** A bundle with another layout keeps it. Nothing is moved unasked. See [architecture.md](architecture.md).
 
 ## Compatibility
 
