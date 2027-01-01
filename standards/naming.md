@@ -4,7 +4,7 @@
 
 ## NAM-001
 
-**New classes and templates are named as in the core, e.g. `Controller\ContentElement\FooBarController` with `content_element/foo_bar`.**
+**New classes and templates are named as in the core. Elements and modules start with the prefix of the bundle, e.g. `Controller\ContentElement\AcmeFooBarController` with `content_element/acme_foo_bar`.**
 
 - **Why:** Contao derives type and template from the class name.
 - **Level:** must
@@ -48,3 +48,14 @@
 - **Level:** must
 - **Applies to:** development in existing bundles, migrations
 - **Check:** Compare the types before and after
+
+## NAM-006
+
+**Each kind of class and file is in the directory that the tables in `architecture.md` name.**
+
+- **Why:** Everybody finds it without searching, and Deptrac and the review go by the directory.
+- **Level:** must
+- **Applies to:** new bundles, development in existing bundles, migrations, reviews
+- **Exceptions:** A bundle with another layout keeps it. Nothing is moved unasked.
+- **Check:** review
+- **Details:** [architecture.md](../skills/contao-upgrade/references/architecture.md)

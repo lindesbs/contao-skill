@@ -2,7 +2,7 @@
 # Runs matrix.sh and the safety checks of test-app.sh with a stand-in for Composer, without network and database
 set -eu
 cd "$(dirname "$0")"
-scripts=$PWD/../../skills/contao-upgrade/scripts work=$(mktemp -d)
+scripts=$PWD/../../skills/contao-upgrade/scripts work=$(cd "$(mktemp -d)" && pwd -P)
 trap 'rm -rf "$work"' EXIT
 chmod +x bin/composer
 export PATH="$PWD/bin:$PATH"

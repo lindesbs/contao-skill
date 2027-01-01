@@ -142,7 +142,7 @@ What it brings along:
 | [SKILL.md](skills/contao-upgrade/SKILL.md) | Workflow from taking stock to the release |
 | [breaking-changes.md](skills/contao-upgrade/references/breaking-changes.md) | What is gone from 4.13 to 5.7 to 6.0, checked against the core source, plus commands for other versions |
 | [versioning.md](skills/contao-upgrade/references/versioning.md) | Which change needs which version number |
-| [architecture.md](skills/contao-upgrade/references/architecture.md) | Mandatory rules for services, repositories and DTOs, with examples checked in 5.7 and 6.0 |
+| [architecture.md](skills/contao-upgrade/references/architecture.md) | Mandatory rules for services, repositories, DTOs, directories and names, with examples checked in 5.7 and 6.0 |
 | [standards.md](skills/contao-upgrade/references/standards.md) | All rules for migrations with ID, reason, exceptions and check, plus the quality profiles legacy, standard and strict |
 | [version-traps.md](skills/contao-upgrade/references/version-traps.md) | What works in 5.7 and breaks in 6.0, or the other way round |
 | [no-gos.md](skills/contao-upgrade/references/no-gos.md) | What does not belong in a bundle: security, architecture, compatibility, coding style, plus search commands |

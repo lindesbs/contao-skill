@@ -45,7 +45,7 @@ php scripts/create.php acme/branches-bundle <directory> --profile=backend-module
 ## 3. Replace the example
 
 First read [references/standards.md](references/standards.md) (all rules) and
-[references/architecture.md](references/architecture.md) (services, repositories, DTOs, names).
+[references/architecture.md](references/architecture.md) (services, repositories, DTOs, directories and names).
 
 - Rename or delete the example completely: classes, services, templates, DCA, language files, tests, README. Nothing about
   "reading time", "items" or "feed" may be left unless it is the feature.

@@ -30,7 +30,7 @@ Read both before the first change:
 
 - [references/standards.md](references/standards.md): all rules with ID, reason, exceptions and check.
 - [references/architecture.md](references/architecture.md): how to build services, repositories and DTOs, and
-  the names of classes and templates. Every class you write or migrate follows it.
+  the directories and names of classes and files. Every class you write or migrate follows it.
 
 This does not cancel the smallest possible diff: code that already works in every target version stays as it is
 and goes into the report, unless the user asks to convert it as well.

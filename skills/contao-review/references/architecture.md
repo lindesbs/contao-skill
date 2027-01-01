@@ -1,4 +1,4 @@
-# Architecture: services, repositories, DTOs
+# Architecture: services, repositories, DTOs, directories
 
 Mandatory, not a suggestion. The yardstick is the code in `src/` of `contao/core-bundle` and Symfony's
 [best practices for reusable bundles](https://symfony.com/doc/current/bundles/best_practices.html) and
@@ -57,7 +57,7 @@ services:
         arguments:
             - '@acme_foo.repository.member'
 
-    Acme\FooBundle\Controller\ContentElement\AcmeMemberController:
+    Acme\FooBundle\Controller\ContentElement\AcmeFooMemberController:
         arguments:
             - '@acme_foo.repository.member'
 ```
@@ -167,20 +167,60 @@ the element itself come from this model, not from a repository.
 - Cache tags. If the old code tagged the response with a model, tag it by name:
   `$this->tagResponse('contao.db.tl_member.'.$member->id)`.
 
-## Names
+## Directories and names
 
-New classes and templates are named as in the core:
+Each kind of class and file has one place, the same as in the core where the core has that kind. `Service`, `Client`,
+`Dto`, `Model` and `Controller\Api` are rules of this skill, `Widget` comes from the Contao docs. In the tables the bundle
+is `Acme\FooBundle`, its prefix `acme_foo`, and `Bar` is what the class is about.
 
-| What | Class | Name derived from it |
+**This is for new code.** A bundle with another layout keeps it, including `src/Resources/contao/`. Put new classes
+where the bundle has others of their kind, and do not move or rename files along the way.
+
+### Classes in `src/`
+
+| What | Class | Service ID, or the name derived from it |
 |---|---|---|
-| Content element | `Controller\ContentElement\FooBarController` | Type `foo_bar`, template `content_element/foo_bar` |
-| Front end module | `Controller\FrontendModule\FooBarController` | Type `foo_bar`, template `frontend_module/foo_bar` |
-| DCA callback | `EventListener\DataContainer\FooBarListener` | – |
-| Hook or event | `EventListener\FooBarListener` | – |
-| Migration | `Migration\FooBarMigration` | – |
-| Model of `tl_foo_bar` | `Model\FooBarModel`, registered in `TL_MODELS` | – |
-| Repository of `tl_foo_bar` | `Repository\FooBarRepository` | Service `vendor_bundle.repository.foo_bar` |
-| DTO | `Dto\FooBar`, without a suffix | – |
+| Bundle class, manager plugin | `AcmeFooBundle`, `ContaoManager\Plugin` | – |
+| Content element | `Controller\ContentElement\AcmeFooBarController` | Type `acme_foo_bar`, template `content_element/acme_foo_bar` |
+| Front end module | `Controller\FrontendModule\AcmeFooBarController` | Type `acme_foo_bar`, template `frontend_module/acme_foo_bar` |
+| Page in the back end | `Controller\Backend\BarOverviewController` | Template `backend/acme_foo_bar_overview` |
+| API, one class per route | `Controller\Api\BarListController` | Route `acme_foo_api_…` |
+| Hook or event | `EventListener\BarFormListener` | `acme_foo.listener.bar_form` |
+| DCA callback | `EventListener\DataContainer\BarAliasListener` | `acme_foo.listener.data_container.bar_alias` |
+| Insert tag | `InsertTag\BarInsertTag` | `acme_foo.insert_tag.bar` |
+| Twig filter or function | `Twig\BarExtension` | `acme_foo.twig.bar_extension` |
+| Command | `Command\ImportCommand` | `acme_foo.command.import`, called `acme-foo:import` |
+| Cron job | `Cron\ImportBarsCron` | `acme_foo.cron.import_bars` |
+| Message | `Messenger\Message\ImportBarsMessage` | – |
+| Message handler | `Messenger\MessageHandler\ImportBarsMessageHandler` | `acme_foo.messenger.message_handler.import_bars` |
+| Voter | `Security\Voter\BarAccessVoter` | `acme_foo.security.bar_access_voter` |
+| Migration | `Migration\RenameBarMigration` | `acme_foo.migration.rename_bar` |
+| Service | `Service\BarImporter`, named after what it does | `acme_foo.bar_importer` |
+| Client for another system | `Client\BarClient` | `acme_foo.client.bar` |
+| Repository, one per table | `Repository\BarRepository` | `acme_foo.repository.bar` |
+| Model of `tl_acme_foo_bar` | `Model\BarModel`, registered in `TL_MODELS` | – |
+| DTO | `Dto\Bar`, without a suffix | – |
+| Event of your own | `Event\BarCreatedEvent` | – |
+| Exception | `Exception\InvalidBarException` | – |
+| Widget | `Widget\Backend\BarWidget`, form fields in `Widget\Frontend` | – |
+| Enum | Next to the class that uses it, without a suffix, like `InsertTag\OutputType` in the core. In `Dto` if a DTO uses it, because Deptrac allows DTOs nothing from outside | – |
+
+- Only elements and modules have the prefix in the class name, because Contao derives the type from it.
+- Anything else goes where `src/` of the core bundle has the same kind of class, e.g. `Picker` or `Menu`.
+- Create a directory with its first class, not in advance.
+
+### Files outside `src/`
+
+| What | Where |
+|---|---|
+| Services, routes | `config/services.yaml`, `config/routes.yaml` |
+| Back end modules, models, permissions (`$GLOBALS`) | `contao/config/config.php` |
+| DCA | `contao/dca/<table>.php`, your own tables start with `tl_acme_foo` |
+| Labels | `contao/languages/<language>/`: `<table>.php` for fields, `modules.php` for modules, `default.php` for the rest |
+| Templates | `contao/templates/`, in `content_element/`, `frontend_module/` or `backend/`, next to an empty `.twig-root` |
+| Sources of JavaScript and CSS that are built | `assets/` |
+| Files the browser loads, also the built ones | `public/` |
+| Tests | `tests/`, in the same subdirectory as the class in `src/`, named `<Class>Test`. Small classes of one directory may share a test, e.g. `BarListenersTest` |
 
 ## Quality
 
